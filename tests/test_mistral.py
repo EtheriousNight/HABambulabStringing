@@ -208,6 +208,29 @@ def test_plausibility_accepts_consistent_answers():
     assert corrected2.spaghetti_score == 10
 
 
+def test_plausibility_accepts_negated_defect_mentions():
+    # Regression: "keine Fäden oder Ablösungen erkennbar" is a clean answer,
+    # not a contradiction. A plain keyword match discarded every clean frame.
+    result = AnalysisResult(
+        0,
+        0,
+        False,
+        "Die Rippen sind gleichmäßig, keine Fäden oder Ablösungen erkennbar.",
+    )
+    corrected = mistral.check_plausibility(result)
+    assert corrected.stringing_score == 0
+    assert corrected.spaghetti_score == 0
+
+
+def test_plausibility_still_rejects_non_negated_defect_after_negated_clause():
+    result = AnalysisResult(
+        0, 0, False, "Keine Fäden sichtbar, aber deutliche Spaghetti am Rand."
+    )
+    with pytest.raises(AnalysisError) as exc:
+        mistral.check_plausibility(result)
+    assert exc.value.kind == mistral.KIND_PLAUSIBILITY
+
+
 def test_plausibility_rejects_warping_and_layer_shift_contradictions():
     with pytest.raises(AnalysisError) as exc:
         mistral.check_plausibility(
@@ -781,3 +804,126 @@ async def test_critical_ensemble_disagreement_uses_maximum():
     )
     assert call_count == 2
     assert result.layer_shift_score == 75  # Maximum von beiden
+
+
+# -- analyze_with_stringing_specialist (v3.5) --------------------------------------
+
+
+async def test_stringing_specialist_confident_clean_single_call():
+    """Sicheres Clean: Spezialist wird nicht aufgerufen."""
+    call_count = 0
+
+    async def post_json(url, *, headers, payload):
+        nonlocal call_count
+        call_count += 1
+        return api_response({
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": False,
+            "confidence": 0.95,
+            "reasoning": "Sauberer Druck",
+            "observations": "Keine Defekte",
+        })
+
+    result = await mistral.analyze_with_stringing_specialist(
+        post_json,
+        api_key="k",
+        frame=b"x",
+        main_model="main-model",
+        specialist_model="specialist-model",
+        stringing_threshold=40,
+    )
+    assert call_count == 1
+    assert result.stringing_score == 0
+
+
+async def test_stringing_specialist_uncertain_calls_specialist():
+    """Grenzwertiges Stringing: Spezialist wird aufgerufen und gewinnt."""
+    call_count = 0
+
+    async def post_json(url, *, headers, payload):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return api_response({
+                "stringing_score": 35,
+                "spaghetti_score": 5,
+                "warping_score": 10,
+                "layer_shift_score": 0,
+                "bed_adhesion_failure": False,
+                "confidence": 0.9,
+                "reasoning": "Leichte Fäden möglich",
+                "observations": "Einzelne Fäden zwischen Türmen",
+            })
+        return api_response({
+            "stringing_score": 70,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": False,
+            "confidence": 0.95,
+            "reasoning": "Deutliches Stringing",
+            "observations": "Klare Filamentfäden zwischen den Türmen",
+        })
+
+    result = await mistral.analyze_with_stringing_specialist(
+        post_json,
+        api_key="k",
+        frame=b"x",
+        main_model="main-model",
+        specialist_model="specialist-model",
+        stringing_threshold=40,
+        uncertainty_margin=15,
+    )
+    assert call_count == 2
+    assert result.stringing_score == 70
+    # Andere Scores bleiben vom Hauptmodell
+    assert result.spaghetti_score == 5
+    assert result.warping_score == 10
+    assert "Stringing-Spezialist" in result.reasoning
+    assert "Klare Filamentfäden" in result.observations
+
+
+async def test_stringing_specialist_lower_score_keeps_main():
+    """Spezialist niedriger: Hauptmodell-Score bleibt erhalten."""
+    call_count = 0
+
+    async def post_json(url, *, headers, payload):
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return api_response({
+                "stringing_score": 45,
+                "spaghetti_score": 0,
+                "warping_score": 0,
+                "layer_shift_score": 0,
+                "bed_adhesion_failure": False,
+                "confidence": 0.6,
+                "reasoning": "Unsicher",
+                "observations": "Mögliche Fäden",
+            })
+        return api_response({
+            "stringing_score": 20,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": False,
+            "confidence": 0.95,
+            "reasoning": "Kaum Stringing",
+            "observations": "Nur minimale Spuren",
+        })
+
+    result = await mistral.analyze_with_stringing_specialist(
+        post_json,
+        api_key="k",
+        frame=b"x",
+        main_model="main-model",
+        specialist_model="specialist-model",
+        stringing_threshold=40,
+        confidence_threshold=0.85,
+    )
+    assert call_count == 2
+    assert result.stringing_score == 45
+    assert result.confidence == 0.6

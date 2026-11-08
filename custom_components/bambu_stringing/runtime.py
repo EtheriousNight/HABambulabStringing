@@ -25,8 +25,11 @@ from .const import (
     ATTR_API_CALLS,
     ATTR_API_FAILURES,
     ATTR_BED_ADHESION_FAILURE,
+    ATTR_BENCHMARK_COMBINATION,
+    ATTR_BENCHMARK_MODE,
     ATTR_BENCHMARK_MODELS,
     ATTR_BENCHMARK_RECOMMENDED,
+    ATTR_BENCHMARK_SPECIALIST,
     ATTR_BENCHMARK_THRESHOLDS,
     ATTR_BENCHMARK_TIMESTAMP,
     ATTR_CONFIDENCE,
@@ -86,6 +89,8 @@ from .const import (
     CONF_SMOOTHING_ENABLED,
     CONF_SPAGHETTI_THRESHOLD,
     CONF_STOP_SERVICE,
+    CONF_STRINGING_SPECIALIST_ENABLED,
+    CONF_STRINGING_SPECIALIST_MODEL,
     CONF_STRINGING_STREAK,
     CONF_STRINGING_THRESHOLD,
     CONF_WARPING_THRESHOLD,
@@ -114,6 +119,10 @@ from .const import (
     DEFAULT_SMOOTHING_ENABLED,
     DEFAULT_SPAGHETTI_THRESHOLD,
     DEFAULT_STOP_SERVICE,
+    DEFAULT_STRINGING_SPECIALIST_CONFIDENCE,
+    DEFAULT_STRINGING_SPECIALIST_ENABLED,
+    DEFAULT_STRINGING_SPECIALIST_MARGIN,
+    DEFAULT_STRINGING_SPECIALIST_MODEL,
     DEFAULT_STRINGING_STREAK,
     DEFAULT_STRINGING_THRESHOLD,
     DEFAULT_WARPING_THRESHOLD,
@@ -171,6 +180,10 @@ def load_benchmark_data() -> dict[str, Any]:
     empty: dict[str, Any] = {
         "recommended_model": None,
         "recommended_reason": None,
+        "recommended_mode": "single_model",
+        "recommended_specialist_model": None,
+        "recommended_specialist_category": None,
+        "recommended_combination": None,
         "recommended_thresholds": {},
         "timestamp": None,
         "models": [],
@@ -184,6 +197,14 @@ def load_benchmark_data() -> dict[str, Any]:
         return {
             "recommended_model": data.get("recommended_model"),
             "recommended_reason": data.get("recommended_reason"),
+            "recommended_mode": data.get("recommended_mode", "single_model"),
+            "recommended_specialist_model": data.get(
+                "recommended_specialist_model"
+            ),
+            "recommended_specialist_category": data.get(
+                "recommended_specialist_category"
+            ),
+            "recommended_combination": data.get("recommended_combination"),
             "recommended_thresholds": data.get("recommended_thresholds", {}),
             "timestamp": data.get("timestamp"),
             "models": data.get("models", []),
@@ -343,11 +364,18 @@ def empty_pipeline_data() -> dict[str, Any]:
         ATTR_PRINT_RUNNING: False,
         ATTR_PRINT_ID: None,
         ATTR_LAST_ERROR: None,
-        # Benchmark-Daten
-        ATTR_BENCHMARK_RECOMMENDED: benchmark["recommended_model"],
-        ATTR_BENCHMARK_THRESHOLDS: benchmark["recommended_thresholds"],
-        ATTR_BENCHMARK_TIMESTAMP: benchmark["timestamp"],
-        ATTR_BENCHMARK_MODELS: benchmark["models"],
+        # Benchmark-Daten (Tests/ältere Dateien dürfen Felder auslassen)
+        ATTR_BENCHMARK_RECOMMENDED: benchmark.get("recommended_model"),
+        ATTR_BENCHMARK_MODE: benchmark.get("recommended_mode", "single_model"),
+        ATTR_BENCHMARK_SPECIALIST: benchmark.get(
+            "recommended_specialist_model"
+        ),
+        ATTR_BENCHMARK_COMBINATION: benchmark.get(
+            "recommended_combination"
+        ),
+        ATTR_BENCHMARK_THRESHOLDS: benchmark.get("recommended_thresholds", {}),
+        ATTR_BENCHMARK_TIMESTAMP: benchmark.get("timestamp"),
+        ATTR_BENCHMARK_MODELS: benchmark.get("models", []),
     }
 
 
@@ -446,7 +474,13 @@ class PrinterRuntime:
             if device is not None and device.identifiers:
                 self.via_device = next(iter(device.identifiers))
         self._validate_gate_entity()
-        self._task = self.hass.async_create_task(self._run())
+        # Background task: must not block HA's startup phase (a plain
+        # hass.async_create_task keeps the bootstrap waiting forever).
+        self._task = self.entry.async_create_background_task(
+            self.hass,
+            self._run(),
+            f"{DOMAIN}_{self.slug}_pipeline",
+        )
         LOGGER.info(
             "Stringing-Detection für '%s' gestartet (Intervall %s s)",
             self.printer_name,
@@ -757,6 +791,23 @@ class PrinterRuntime:
         critical_ensemble_enabled = bool(
             self.opt(CONF_CRITICAL_ENSEMBLE_ENABLED, DEFAULT_CRITICAL_ENSEMBLE_ENABLED)
         )
+        # v3.5: Stringing-Spezialist (Benchmark-optimierte Modell-Kombination)
+        specialist_enabled = bool(
+            self.opt(
+                CONF_STRINGING_SPECIALIST_ENABLED,
+                DEFAULT_STRINGING_SPECIALIST_ENABLED,
+            )
+        )
+        specialist_model = str(
+            self.opt(
+                CONF_STRINGING_SPECIALIST_MODEL,
+                DEFAULT_STRINGING_SPECIALIST_MODEL,
+            )
+        )
+        # Explizit aktiviertes Critical Ensemble hat Vorrang vor dem neuen
+        # Standard-Spezialisten (Backwards Compatibility für Bestandsanlagen).
+        if critical_ensemble_enabled:
+            specialist_enabled = False
         # v3.2: Plausibility Rules (AUS per default — können Accuracy verschlechtern!)
         plausibility_rules_enabled = bool(
             self.opt(CONF_PLAUSIBILITY_RULES_ENABLED, DEFAULT_PLAUSIBILITY_RULES_ENABLED)
@@ -768,7 +819,27 @@ class PrinterRuntime:
             )
 
         try:
-            if critical_ensemble_enabled:
+            if specialist_enabled and specialist_model and specialist_model != model:
+                # v3.5: Hauptmodell + Stringing-Spezialist. Der Spezialist wird
+                # nur bei Stringing-Unsicherheit aufgerufen; die Kosten sind
+                # deshalb nur eine Schätzung (Benchmark weist sie aus).
+                LOGGER.debug(
+                    "'%s': Stringing-Spezialist aktiv (main=%s, specialist=%s)",
+                    self.printer_name, model, specialist_model,
+                )
+                result = await mistral_mod.analyze_with_stringing_specialist(
+                    self._post_json,
+                    api_key=api_key,
+                    frame=frame,
+                    context=context,
+                    main_model=model,
+                    specialist_model=specialist_model,
+                    stringing_threshold=self.engine.config.stringing_threshold,
+                    uncertainty_margin=DEFAULT_STRINGING_SPECIALIST_MARGIN,
+                    confidence_threshold=DEFAULT_STRINGING_SPECIALIST_CONFIDENCE,
+                    plausibility_rules_enabled=plausibility_rules_enabled,
+                )
+            elif critical_ensemble_enabled:
                 # v3.1: Critical Ensemble (Benchmark-optimiert)
                 quick_model = str(
                     self.opt(CONF_CRITICAL_ENSEMBLE_QUICK_MODEL, DEFAULT_CRITICAL_ENSEMBLE_QUICK_MODEL)
@@ -1111,10 +1182,23 @@ class PrinterRuntime:
         # Benchmark-Daten (statisch, nur bei Init gesetzt, hier sicherstellen)
         if ATTR_BENCHMARK_RECOMMENDED not in data or data[ATTR_BENCHMARK_RECOMMENDED] is None:
             benchmark = load_benchmark_data()
-            data[ATTR_BENCHMARK_RECOMMENDED] = benchmark["recommended_model"]
-            data[ATTR_BENCHMARK_THRESHOLDS] = benchmark["recommended_thresholds"]
-            data[ATTR_BENCHMARK_TIMESTAMP] = benchmark["timestamp"]
-            data[ATTR_BENCHMARK_MODELS] = benchmark["models"]
+            data[ATTR_BENCHMARK_RECOMMENDED] = benchmark.get(
+                "recommended_model"
+            )
+            data[ATTR_BENCHMARK_MODE] = benchmark.get(
+                "recommended_mode", "single_model"
+            )
+            data[ATTR_BENCHMARK_SPECIALIST] = benchmark.get(
+                "recommended_specialist_model"
+            )
+            data[ATTR_BENCHMARK_COMBINATION] = benchmark.get(
+                "recommended_combination"
+            )
+            data[ATTR_BENCHMARK_THRESHOLDS] = benchmark.get(
+                "recommended_thresholds", {}
+            )
+            data[ATTR_BENCHMARK_TIMESTAMP] = benchmark.get("timestamp")
+            data[ATTR_BENCHMARK_MODELS] = benchmark.get("models", [])
         self.coordinator.async_set_updated_data(data)
 
 

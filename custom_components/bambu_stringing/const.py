@@ -34,13 +34,13 @@ CONF_PAUSE_SERVICE: Final = "pause_service"
 CONF_RESUME_SERVICE: Final = "resume_service"
 CONF_STOP_SERVICE: Final = "stop_service"
 
-DEFAULT_MODEL: Final = "zai-glm-5-3-flash"
+DEFAULT_MODEL: Final = "deepseek-v4-1-flash-1017"
 DEFAULT_CHECK_INTERVAL: Final = 45
-DEFAULT_STRINGING_THRESHOLD: Final = 45
+DEFAULT_STRINGING_THRESHOLD: Final = 40
 DEFAULT_STRINGING_STREAK: Final = 3
-DEFAULT_SPAGHETTI_THRESHOLD: Final = 87
-DEFAULT_WARPING_THRESHOLD: Final = 75
-DEFAULT_LAYER_SHIFT_THRESHOLD: Final = 40
+DEFAULT_SPAGHETTI_THRESHOLD: Final = 50
+DEFAULT_WARPING_THRESHOLD: Final = 80
+DEFAULT_LAYER_SHIFT_THRESHOLD: Final = 30
 DEFAULT_COOLDOWN_MIN: Final = 15
 DEFAULT_AUTO_PAUSE: Final = False
 DEFAULT_RETENTION_DAYS: Final = 14
@@ -113,6 +113,9 @@ ATTR_BENCHMARK_RECOMMENDED: Final = "benchmark_recommended_model"
 ATTR_BENCHMARK_MODELS: Final = "benchmark_models"
 ATTR_BENCHMARK_THRESHOLDS: Final = "benchmark_recommended_thresholds"
 ATTR_BENCHMARK_TIMESTAMP: Final = "benchmark_timestamp"
+ATTR_BENCHMARK_MODE: Final = "benchmark_recommended_mode"
+ATTR_BENCHMARK_SPECIALIST: Final = "benchmark_recommended_specialist_model"
+ATTR_BENCHMARK_COMBINATION: Final = "benchmark_recommended_combination"
 ATTR_MODEL_ACCURACY: Final = "model_accuracy_pct"
 ATTR_MODEL_LATENCY: Final = "model_avg_latency_ms"
 ATTR_MODEL_COST_PER_SCAN: Final = "model_cost_per_scan_cents"
@@ -140,7 +143,7 @@ CONF_MIN_CONFIDENCE: Final = "min_confidence"
 CONF_SMOOTHING_ENABLED: Final = "smoothing_enabled"
 CONF_SMOOTHING_ALPHA: Final = "smoothing_alpha"
 
-DEFAULT_MIN_CONFIDENCE: Final = 0.8
+DEFAULT_MIN_CONFIDENCE: Final = 0.6
 DEFAULT_SMOOTHING_ENABLED: Final = True
 DEFAULT_SMOOTHING_ALPHA: Final = 0.3
 
@@ -168,6 +171,21 @@ CONF_CRITICAL_ENSEMBLE_QUICK_MODEL: Final = "critical_ensemble_quick_model"
 CONF_CRITICAL_ENSEMBLE_DETAILED_MODEL: Final = "critical_ensemble_detailed_model"
 DEFAULT_CRITICAL_ENSEMBLE_QUICK_MODEL: Final = "zai-glm-5-3-flash"
 DEFAULT_CRITICAL_ENSEMBLE_DETAILED_MODEL: Final = "mistral-medium-latest"
+
+# Stringing-Specialist (Benchmark-optimiert, v3.5)
+# Hauptmodell analysiert jeden Frame. Der Spezialist wird nur nachgeladen,
+# wenn das Hauptmodell beim Stringing unsicher ist (Score nahe der Schwelle
+# oder niedrige Confidence). Das hält die Zusatzkosten klein.
+CONF_STRINGING_SPECIALIST_ENABLED: Final = "stringing_specialist_enabled"
+CONF_STRINGING_SPECIALIST_MODEL: Final = "stringing_specialist_model"
+DEFAULT_STRINGING_SPECIALIST_ENABLED: Final = True
+DEFAULT_STRINGING_SPECIALIST_MODEL: Final = "zai-glm-5-3-flash"
+DEFAULT_STRINGING_SPECIALIST_MARGIN: Final = 15
+MIN_STRINGING_SPECIALIST_MARGIN: Final = 0
+MAX_STRINGING_SPECIALIST_MARGIN: Final = 40
+DEFAULT_STRINGING_SPECIALIST_CONFIDENCE: Final = 0.85
+MIN_STRINGING_SPECIALIST_CONFIDENCE: Final = 0.0
+MAX_STRINGING_SPECIALIST_CONFIDENCE: Final = 1.0
 
 # Filament types für Dropdown
 FILAMENT_TYPES: Final = [

@@ -37,6 +37,8 @@
       "init": {
         "data": {
           "check_interval_sec": "Check interval (seconds)",
+          "camera_entity": "Camera entity (frame source)",
+          "print_state_entity": "Print state entity (gate, e.g. sensor.<printer>_print_status)",
           "stringing_threshold": "Stringing threshold (0-100)",
           "stringing_streak": "Stringing streak (consecutive frames)",
           "spaghetti_threshold": "Spaghetti threshold (0-100)",
@@ -63,10 +65,14 @@
           "smoothing_alpha": "Smoothing factor (0.1–0.9)",
           "ensemble_enabled": "Enable ensemble mode (two-stage analysis)",
           "critical_ensemble_enabled": "Critical Ensemble (benchmark-optimized, v3.1)",
+          "stringing_specialist_enabled": "Stringing specialist (benchmark-optimized combination)",
+          "stringing_specialist_model": "Stringing specialist model",
           "plausibility_rules_enabled": "Enable Plausibility Rules (v3.2)"
         },
         "data_description": {
           "check_interval_sec": "20-300 s. Stringing develops slowly; 30-60 s is enough.",
+          "camera_entity": "Preferred frame source: camera entity from the ha-bambulab integration. Leave empty to use an MJPEG URL instead.",
+          "print_state_entity": "Required for analysis: the gate is fail-closed. Without an entity no images are analysed (saves API cost).",
           "stringing_threshold": "40-80. Score from which a frame counts as stringing.",
           "stringing_streak": "1-5. Alarm only after n consecutive frames above the threshold.",
           "spaghetti_threshold": "50-90. Critical alarm immediately when exceeded (once per print).",
@@ -89,6 +95,8 @@
           "smoothing_alpha": "Higher = faster reaction to changes (0.3 = good default). Lower = more smoothing.",
           "ensemble_enabled": "First a fast/cheap model, then a more accurate model on uncertainty. Saves cost on clear cases, improves accuracy on borderline cases.",
           "critical_ensemble_enabled": "Benchmark-optimized: glm-5-3-flash (cheap) + mistral-medium-latest (fast). Critical defects (spaghetti, layer-shift) are ALWAYS checked by both models — maximum safety, no false negatives on critical errors! Costs ~0.46¢/scan.",
+          "stringing_specialist_enabled": "Main model analyses every frame. The specialist is only called when the main model is unsure about stringing (score near the threshold or low confidence). This closes the main model's stringing gap without paying for a second model on every frame. Combined cost is an estimate. An explicitly enabled Critical Ensemble takes precedence.",
+          "stringing_specialist_model": "Model used only for uncertain stringing frames. Benchmark recommendation: zai-glm-5-3-flash next to deepseek-v4-1-flash-1017.",
           "plausibility_rules_enabled": "OFF by default. Can correct obvious misclassifications (e.g. spaghetti on standing towers → stringing), but can also destroy correct answers. Benchmark: glm 77.9% → 64.3% accuracy. Only enable if false positives are a problem."
         }
       }

@@ -4,8 +4,8 @@ Home Assistant Custom Integration zur KI-gestützten Erkennung von Druckfehlern
 (Stringing, Spaghetti, Warping, Layer-Shift) bei Bambu Lab 3D-Druckern
 per Mistral Vision API.
 
-[![Version](https://img.shields.io/badge/version-0.8.1-blue)](custom_components/bambu_stringing/manifest.json)
-[![Tests](https://img.shields.io/badge/tests-140%20passed-brightgreen)](tests/)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue)](custom_components/bambu_stringing/manifest.json)
+[![Tests](https://img.shields.io/badge/tests-145%20passed-brightgreen)](tests/)
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange)](https://hacs.xyz/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-blue)](https://www.home-assistant.io/)
 
@@ -119,7 +119,7 @@ cp -r custom_components/bambu_stringing /config/custom_components/
 3. Drucker konfigurieren:
    - Druckername (z.B. "P1S Werkstatt")
    - Mistral API-Key
-   - Modell (Default: `mistral-medium-latest`)
+   - Modell (Default: `deepseek-v4-1-flash-1017`)
    - Kamera-Entity (z.B. `camera.p1s_chamber` von ha-bambulab) **oder** MJPEG-URL
    - Druckstatus-Entity (z.B. `sensor.p1s_print_status` von ha-bambulab) – **Pflichtfeld**
    - ha-bambulab-Gerät (für Pause/Resume/Stop)
@@ -144,7 +144,7 @@ cp -r custom_components/bambu_stringing /config/custom_components/
 | `stringing_cooldown_min` | 15 | 5–60 | Cooldown zwischen Benachrichtigungen (Minuten) |
 | `auto_pause` | aus | an/aus | Automatisch pausieren bei Spaghetti/Layer-Shift |
 | `api_key` | – | – | API-Key ändern (leer = behalten) |
-| `mistral_model` | `mistral-medium-latest` | konfigurierbar | Mistral Vision Modell |
+| `mistral_model` | `deepseek-v4-1-flash-1017` | konfigurierbar | Hauptmodell (Mistral Vision API) |
 | `snapshot_retention_days` | 14 | 1–90 | Snapshot-Aufbewahrung in Tagen |
 | `running_states` | `RUNNING,PAUSE` | konfigurierbar | Druckstatus-Werte für "läuft" |
 | `notify_services` | automatisch | wählbar | Push-Ziel (Companion Apps) |
@@ -153,6 +153,8 @@ cp -r custom_components/bambu_stringing /config/custom_components/
 | `resume_service` | `bambu_lab.resume_print` | konfigurierbar | Service-Pfad für Resume |
 | `stop_service` | `bambu_lab.stop_print` | konfigurierbar | Service-Pfad für Stop |
 | `manual_context` | leer | optional | Manueller Druckkontext (z.B. "PLA, 0.2 mm") |
+| `stringing_specialist_enabled` | an | an/aus | Hauptmodell + Stringing-Spezialist (Benchmark-Kombination) |
+| `stringing_specialist_model` | `zai-glm-5-3-flash` | Benchmark-Modelle | Spezialist, nur bei Stringing-Unsicherheit |
 
 ---
 
@@ -283,7 +285,8 @@ python3 -m pytest tests/test_smoke_integration.py -q
 ## Benchmark
 
 Vergleicht Mistral Vision Modelle auf 20 lokalen Testbildern (Stringing, Spaghetti,
-Warping, Layer-Shift, Clean) und ermittelt das beste Modell.
+Warping, Layer-Shift, Clean) und ermittelt das beste Einzelmodell sowie die
+beste **Kombination aus Hauptmodell und Stringing-Spezialist**.
 
 ```bash
 cd benchmark
@@ -295,9 +298,17 @@ export MISTRAL_API_KEY=sk-...
 # Benchmark ausführen
 python3 run_benchmark.py
 
-# Bestes Modell automatisch als DEFAULT_MODEL setzen
+# Bestes Modell bzw. beste Kombination als DEFAULT_* setzen
 python3 run_benchmark.py --apply-default
 ```
+
+**Stringing-Spezialist:** Der Benchmark simuliert jedes Modellpaar. Das
+Hauptmodell analysiert jeden Frame; der Spezialist wird nur bei
+Stringing-Unsicherheit nachgeladen (Score nahe der Schwelle oder niedrige
+Confidence). Übernommen wird nur ein höherer Stringing-Score, alle anderen
+Kategorien bleiben vom Hauptmodell. Die Kombinationskosten sind eine
+Schätzung (`Hauptmodell + Trigger-Rate × Spezialist`), weil der Spezialist
+nicht bei jedem Frame läuft.
 
 | Kategorie | Bilder | Dateien |
 |-----------|--------|---------|
@@ -307,7 +318,9 @@ python3 run_benchmark.py --apply-default
 | Layer-Shift | 4 | `layer_shift_1-4` |
 | Clean | 4 | `clean_1-4` |
 
-**Composite Score**: 60% Accuracy + 25% Speed + 15% Cost
+**Bewertung**: Reliability Score (v3.4) für Einzelmodelle; Specialist-Score
+(Stringing 35%, Clean 25%, Accuracy 20%, Critical Defects 10%, Kosten/Speed
+je 5%) für Kombinationen.
 
 Ergebnisse: `benchmark/results.json`
 

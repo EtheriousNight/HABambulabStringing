@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import sys
 import types
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -799,6 +800,7 @@ def test_entities_expose_pipeline_data(runtime):
     assert api.extra_state_attributes["discarded_frames"] == 1
     assert events.native_value == 0
     assert last_check.native_value is not None
+    assert isinstance(last_check.native_value, datetime)
     assert failure.is_on is False
     assert stringing.is_on is False
     assert warping_detected.is_on is False

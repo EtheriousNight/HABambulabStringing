@@ -41,6 +41,8 @@ from .const import (
     CONF_SMOOTHING_ENABLED,
     CONF_SPAGHETTI_THRESHOLD,
     CONF_STOP_SERVICE,
+    CONF_STRINGING_SPECIALIST_ENABLED,
+    CONF_STRINGING_SPECIALIST_MODEL,
     CONF_STRINGING_STREAK,
     CONF_STRINGING_THRESHOLD,
     CONF_WARPING_THRESHOLD,
@@ -64,6 +66,8 @@ from .const import (
     DEFAULT_RUNNING_STATES,
     DEFAULT_SMOOTHING_ENABLED,
     DEFAULT_STOP_SERVICE,
+    DEFAULT_STRINGING_SPECIALIST_ENABLED,
+    DEFAULT_STRINGING_SPECIALIST_MODEL,
     DOMAIN,
     FILAMENT_TYPES,
     MAX_CHECK_INTERVAL,
@@ -211,9 +215,23 @@ class BambuStringingOptionsFlow(OptionsFlow):
         # Legacy-Werte (Freitext-Modell aus alten Versionen), die nicht im
         # Benchmark stehen, würden die Dropdown-Validierung brechen — auf
         # DEFAULT_MODEL zurückfallen.
+        available_models = benchmark_models()
         model_default = str(get_value(entry, CONF_MODEL, DEFAULT_MODEL))
-        if model_default not in benchmark_models():
+        if model_default not in available_models:
             model_default = DEFAULT_MODEL
+        # Stringing-Spezialist: ebenfalls nur Benchmark-Modelle anbieten.
+        specialist_default = str(
+            get_value(
+                entry,
+                CONF_STRINGING_SPECIALIST_MODEL,
+                DEFAULT_STRINGING_SPECIALIST_MODEL,
+            )
+        )
+        if specialist_default not in available_models:
+            if DEFAULT_STRINGING_SPECIALIST_MODEL in available_models:
+                specialist_default = DEFAULT_STRINGING_SPECIALIST_MODEL
+            elif available_models:
+                specialist_default = available_models[0]
         if user_input is not None:
             # Leerer API-Key bedeutet "bestehenden Key behalten" – nicht als
             # leeren Options-Wert speichern, damit get_value auf entry.data
@@ -230,6 +248,21 @@ class BambuStringingOptionsFlow(OptionsFlow):
                         MIN_CHECK_INTERVAL, MAX_CHECK_INTERVAL
                     )(get_value(entry, CONF_CHECK_INTERVAL, DEFAULT_CHECK_INTERVAL)),
                 ): _int_range(MIN_CHECK_INTERVAL, MAX_CHECK_INTERVAL),
+                # Bildquelle und Gate: bei Bestandsanlagen fehlten diese
+                # Schlüssel in den Optionen, wodurch das fail-closed Gate
+                # dauerhaft geschlossen blieb (keine API-Aufrufe).
+                vol.Optional(
+                    CONF_CAMERA_ENTITY,
+                    default=str(get_value(entry, CONF_CAMERA_ENTITY, "")),
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="camera")
+                ),
+                vol.Optional(
+                    CONF_PRINT_STATE_ENTITY,
+                    default=str(get_value(entry, CONF_PRINT_STATE_ENTITY, "")),
+                ): selector.EntitySelector(
+                    selector.EntitySelectorConfig(domain="sensor")
+                ),
                 vol.Required(
                     CONF_STRINGING_THRESHOLD,
                     default=_int_range(
@@ -315,7 +348,29 @@ class BambuStringingOptionsFlow(OptionsFlow):
                     default=model_default,
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=benchmark_models(),
+                        options=available_models,
+                        mode="dropdown",
+                    )
+                ),
+                # Stringing-Spezialist (Benchmark-optimierte Kombination):
+                # Hauptmodell bleibt CONF_MODEL, der Spezialist wird nur bei
+                # Stringing-Unsicherheit nachgeladen.
+                vol.Required(
+                    CONF_STRINGING_SPECIALIST_ENABLED,
+                    default=bool(
+                        get_value(
+                            entry,
+                            CONF_STRINGING_SPECIALIST_ENABLED,
+                            DEFAULT_STRINGING_SPECIALIST_ENABLED,
+                        )
+                    ),
+                ): bool,
+                vol.Required(
+                    CONF_STRINGING_SPECIALIST_MODEL,
+                    default=specialist_default,
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=available_models,
                         mode="dropdown",
                     )
                 ),

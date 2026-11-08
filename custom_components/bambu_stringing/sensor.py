@@ -1,6 +1,7 @@
 """Score and diagnostic sensors for one printer."""
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -17,8 +18,11 @@ from .const import (
     DOMAIN,
     ATTR_API_CALLS,
     ATTR_API_FAILURES,
+    ATTR_BENCHMARK_COMBINATION,
+    ATTR_BENCHMARK_MODE,
     ATTR_BENCHMARK_MODELS,
     ATTR_BENCHMARK_RECOMMENDED,
+    ATTR_BENCHMARK_SPECIALIST,
     ATTR_BENCHMARK_THRESHOLDS,
     ATTR_BENCHMARK_TIMESTAMP,
     ATTR_DISCARDED,
@@ -169,8 +173,14 @@ class LastCheckSensor(_PipelineSensor):
         super().__init__(runtime, key="last_check", translation_key="last_check")
 
     @property
-    def native_value(self) -> str | None:
-        return self.data[ATTR_LAST_CHECK]
+    def native_value(self) -> datetime | None:
+        value = self.data[ATTR_LAST_CHECK]
+        if not value:
+            return None
+        # SensorDeviceClass.TIMESTAMP requires a datetime, not an ISO string.
+        if isinstance(value, str):
+            return datetime.fromisoformat(value)
+        return value
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -191,8 +201,13 @@ class BenchmarkModelSensor(_PipelineSensor):
 
     @property
     def native_value(self) -> str | None:
-        """Name des empfohlenen Modells."""
-        return self.data.get(ATTR_BENCHMARK_RECOMMENDED)
+        """Empfohlenes Modell bzw. Modell-Kombination."""
+        recommended = self.data.get(ATTR_BENCHMARK_RECOMMENDED)
+        specialist = self.data.get(ATTR_BENCHMARK_SPECIALIST)
+        mode = self.data.get(ATTR_BENCHMARK_MODE)
+        if mode == "stringing_specialist" and recommended and specialist:
+            return f"{recommended} + {specialist}"
+        return recommended
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -200,6 +215,9 @@ class BenchmarkModelSensor(_PipelineSensor):
         models = self.data.get(ATTR_BENCHMARK_MODELS, [])
         timestamp = self.data.get(ATTR_BENCHMARK_TIMESTAMP)
         thresholds = self.data.get(ATTR_BENCHMARK_THRESHOLDS) or {}
+        mode = self.data.get(ATTR_BENCHMARK_MODE) or "single_model"
+        specialist = self.data.get(ATTR_BENCHMARK_SPECIALIST)
+        combination = self.data.get(ATTR_BENCHMARK_COMBINATION)
 
         # Formatiere Modelle für bessere Lesbarkeit (inkl. Schwellwerte pro Modell)
         model_list = []
@@ -212,6 +230,7 @@ class BenchmarkModelSensor(_PipelineSensor):
                 "cost_per_scan_cents": m.get("cost_per_scan_cents", 0),
                 "value_score": m.get("value_score", 0),
                 "reliability_score": m.get("reliability_score", 0),
+                "specialist_score": m.get("specialist_score", 0),
                 "critical_defect_score": m.get("critical_defect_score", 0),
                 "critical_bonus": m.get("critical_bonus", 0),
                 "category_accuracy": m.get("category_accuracy", {}),
@@ -224,6 +243,10 @@ class BenchmarkModelSensor(_PipelineSensor):
 
         return {
             "benchmark_timestamp": timestamp,
+            "recommended_mode": mode,
+            "recommended_model": self.data.get(ATTR_BENCHMARK_RECOMMENDED),
+            "recommended_specialist_model": specialist,
+            "recommended_combination": combination,
             "model_count": len(model_list),
             "models": model_list,
             "best_accuracy": max(model_list, key=lambda m: m["accuracy_pct"])["model"] if model_list else None,

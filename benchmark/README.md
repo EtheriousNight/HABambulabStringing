@@ -23,12 +23,12 @@ python3 run_benchmark.py
 python3 run_benchmark.py --api-key sk-...
 
 # Nur bestimmte Modelle
-python3 run_benchmark.py --models mistral-large-latest mistral-small-latest
+python3 run_benchmark.py --models deepseek-v4-1-flash-1017 mistral-small-latest
 
 # Mehrere Anfragen parallel (Default: 5 gleichzeitig pro Modell)
 python3 run_benchmark.py --concurrency 8
 
-# Bestes Modell automatisch als DEFAULT_MODEL in const.py setzen
+# Bestes Modell bzw. beste Kombination als DEFAULT_* in const.py setzen
 python3 run_benchmark.py --apply-default
 
 # Threshold-Analyse + Export erneut ausführen, OHNE die API zu bemühen
@@ -44,8 +44,8 @@ python3 run_benchmark.py --from-results --apply-default
 | Modell | Beschreibung |
 |--------|-------------|
 | `mistral-large-4` | Neuestes Flaggschiff (Preview), 1M Kontext |
-| `mistral-large-latest` | Größtes Modell, beste Genauigkeit |
-| `mistral-medium-latest` | Mittlere Größe, guter Kompromiss |
+| `zai-glm-5-3-flash` | Günstiges multimodales Modell, 1M Kontext |
+| `deepseek-v4-1-flash-1017` | DeepSeek V4.1 Flash (Preview), multimodal, 1M Kontext |
 | `mistral-small-latest` | Kleinstes Modell, schnell & günstig |
 
 ## Testbilder (20 Bilder, lokal)
@@ -80,7 +80,38 @@ Das Skript gibt aus:
 - **Avg Latenz**: Durchschnittliche Antwortzeit pro Bild (ohne Retry-Wartezeiten)
 - **Kosten**: Geschätzt aus Mistral-Preisen (Token-basiert)
 - **Detail-Tabelle**: Alle 4 Scores pro Bild und Modell
-- **Empfehlung**: Bestes Modell nach Composite Score
+- **Stringing-Spezialist**: Beste Kombination aus Hauptmodell und Spezialist
+- **Empfehlung**: Kombination, falls sie das beste Einzelmodell schlägt
+
+### Stringing-Spezialist (beste Modell-Kombination)
+
+Der Benchmark simuliert für jedes geordnete Modellpaar eine Kombination aus
+**Hauptmodell** und **Stringing-Spezialist**:
+
+1. Das Hauptmodell analysiert jeden Frame (alle Kategorien).
+2. Der Spezialist wird nur nachgeladen, wenn das Hauptmodell beim Stringing
+   unsicher ist: `stringing_score` liegt höchstens 15 Punkte von der
+   Stringing-Schwelle entfernt **oder** die Confidence liegt unter 0.85,
+   solange der Score noch nicht klar oberhalb des Grenzbereichs liegt.
+3. Übernommen wird nur ein höherer Stringing-Score (False-Negative-Schutz);
+   Spaghetti, Warping, Layer-Shift und Clean bleiben vom Hauptmodell.
+
+Beispiel aus dem aktuellen Lauf: **DeepSeek V4.1 Flash** als Hauptmodell
+(erkennt saubere Drucke zuverlässig) plus **GLM-5.3 Flash** als
+Stringing-Spezialist (100% Stringing-Accuracy). Der Spezialist wird nur bei
+ca. 18% der Frames aufgerufen. Die **Kombinationskosten sind deshalb eine
+Schätzung**: `Hauptmodell-Kosten + Trigger-Rate × Spezialisten-Kosten`.
+Dasselbe gilt für die Latenz.
+
+Die Kombination wird nur empfohlen, wenn ihr **Specialist-Score** das beste
+Einzelmodell schlägt. Der Score gewichtet Stringing 35%, Clean 25%,
+Gesamt-Accuracy 20%, Critical Defects 10%, Kosten 5% und Speed 5% — also
+genau die Arbeitsteilung, für die die Kombination gedacht ist.
+
+`--apply-default` schreibt zusätzlich
+`DEFAULT_STRINGING_SPECIALIST_ENABLED`, `DEFAULT_STRINGING_SPECIALIST_MODEL`,
+`DEFAULT_STRINGING_SPECIALIST_MARGIN` und
+`DEFAULT_STRINGING_SPECIALIST_CONFIDENCE` in `const.py`.
 
 ### Parallelität & Rate-Limits
 
@@ -99,8 +130,9 @@ konservativ/ausgewogen/aggressiv, gewählt nach bestem F1-Score; Minimum 10,
 damit nie ein Alles-Alarm-Threshold entsteht). Dazu werden pro Modell
 `min_confidence`, `smoothing_alpha` und `stringing_streak` empfohlen.
 
-Mit `--apply-default` schreibt der Benchmark das beste Modell als
-`DEFAULT_MODEL` **und** dessen Schwellenwerte als `DEFAULT_*`-Konstanten in
+Mit `--apply-default` schreibt der Benchmark das empfohlene Hauptmodell als
+`DEFAULT_MODEL`, dessen Schwellenwerte als `DEFAULT_*`-Konstanten und die
+Stringing-Spezialist-Defaults in
 `custom_components/bambu_stringing/const.py` (auf die MIN/MAX-Grenzen
 geklemmt). Ohne `--apply-default` landen die Schwellenwerte trotzdem in
 `benchmark_data.json`:

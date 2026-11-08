@@ -65,8 +65,10 @@ async def async_setup_entry(
     await runtime.async_start()
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     entry.async_on_unload(runtime.async_stop)
-    hass.async_create_task(
-        dashboard.async_setup_printer_view(hass, runtime)
+    entry.async_create_background_task(
+        hass,
+        dashboard.async_setup_printer_view(hass, runtime),
+        f"{DOMAIN}_{entry.entry_id}_dashboard",
     )
     return True
 

@@ -3,8 +3,9 @@
 
 Testet verschiedene Mistral-Modelle mit lokalen Fehlerbildern (Stringing,
 Spaghetti, Warping, Layer-Shift, Clean) und vergleicht Scores, Antwortzeiten
-und geschätzte Kosten. Ermittelt das beste Modell und schlägt es als
-DEFAULT_MODEL für die Integration vor.
+und geschätzte Kosten. Ermittelt das beste Einzelmodell sowie die beste
+Kombination aus Hauptmodell und Stringing-Spezialist und schlägt sie als
+DEFAULT_* für die Integration vor.
 
 Verwendung:
     cd benchmark
@@ -15,7 +16,7 @@ Verwendung:
     python3 run_benchmark.py --api-key sk-...
 
     # Nur bestimmte Modelle:
-    python3 run_benchmark.py --models mistral-large-latest mistral-small-latest
+    python3 run_benchmark.py --models deepseek-v4-1-flash-1017 mistral-small-latest
 
     # Mehrere Anfragen parallel schicken (Rate-Limits werden per Retry-After
     # automatisch behandelt):
@@ -62,21 +63,32 @@ except ImportError:  # aiohttp nur für den eigentlichen Benchmark nötig
 MODELS = [
     "mistral-large-4",
     "zai-glm-5-3-flash",
-    "mistral-large-latest",
-    "mistral-medium-latest",
+    "deepseek-v4-1-flash-1017",
     "mistral-small-latest",
 ]
 
 # Preise pro 1M Tokens (Mistral API, https://mistral.ai/pricing/api, Stand 2026-10-07)
-# mistral-large-4: Sale-Preis (Original: $1.36 Input / $4.18 Output)
-# *-latest-Aliase zeigen aktuell auf Large 3 / Medium 3.5 / Small 4
+# *-latest-Alias zeigt aktuell auf Small 4
 PRICING = {
-    "mistral-large-4": {"input": 1.36, "output": 4.18},
+    "mistral-large-4": {"input": 0.7, "output": 1.4},
     "zai-glm-5-3-flash": {"input": 0.15, "output": 0.5},
-    "mistral-large-latest": {"input": 0.5, "output": 1.5},
-    "mistral-medium-latest": {"input": 1.5, "output": 7.5},
+    "deepseek-v4-1-flash-1017": {"input": 0.3, "output": 1.2},
     "mistral-small-latest": {"input": 0.15, "output": 0.6},
 }
+
+# Stringing-Spezialist: Das Hauptmodell analysiert jeden Frame. Der Spezialist
+# wird nur nachgeladen, wenn der Stringing-Score des Hauptmodells nahe an
+# dessen Schwelle liegt (grenzwertig) oder die Confidence niedrig ist.
+# Diese Werte werden mit --apply-default als DEFAULT_* in const.py geschrieben.
+SPECIALIST_CATEGORY = "stringing"
+SPECIALIST_SCORE_KEY = "stringing_score"
+SPECIALIST_MARGIN = 15
+SPECIALIST_CONFIDENCE = 0.85
+
+# Mindestanforderungen an eine sinnvolle Kombination
+MIN_COMBINATION_MAIN_ACCURACY = 70.0
+MIN_SPECIALIST_STRINGING_ACCURACY = 90.0
+MIN_SPECIALIST_STRINGING_GAIN = 5.0
 
 # Bilder-Metadaten: Datei in images/ + erwartete Scores als Ground Truth
 # Erwartete Werte: *_min = Score muss mindestens so hoch sein
@@ -641,6 +653,35 @@ class BenchmarkSummary:
         return acc * 0.6 + speed * 0.25 + cost * 0.15
 
     @property
+    def specialist_score(self) -> float:
+        """Score für den Stringing-Spezialisten-Anwendungsfall.
+
+        Bewertet genau die Arbeitsteilung, für die die Kombination gedacht ist:
+        - 35% Stringing-Accuracy (Spezialist)
+        - 25% Clean-Accuracy (Hauptmodell)
+        - 20% Gesamt-Accuracy (max. roh/korrigiert)
+        - 10% Critical-Defect-Score
+        -  5% Kosten
+        -  5% Geschwindigkeit
+
+        Damit gewinnt eine Kombination, die Stringing und Clean gleichzeitig
+        verbessert, auch wenn ihre rohe Gesamt-Accuracy durch andere Kategorien
+        (z.B. Spaghetti) niedriger liegt.
+        """
+        cat_acc = self.category_accuracy_corrected
+        stringing = cat_acc.get("stringing", 0.0)
+        clean = cat_acc.get("clean", 0.0)
+        accuracy = max(self.accuracy, self.accuracy_corrected)
+        return (
+            stringing * 0.35
+            + clean * 0.25
+            + accuracy * 0.20
+            + self.critical_defect_score * 0.10
+            + self.cost_score * 0.05
+            + self.speed_score * 0.05
+        )
+
+    @property
     def critical_defect_score(self) -> float:
         """Score für kritische Defekte (Stringing + Spaghetti).
 
@@ -675,6 +716,7 @@ class BenchmarkSummary:
             "value_score": round(self.value_score, 1),
             "production_score": round(self.production_score, 1),
             "reliability_score": round(self.reliability_score, 1),
+            "specialist_score": round(self.specialist_score, 1),
             "critical_defect_score": round(self.critical_defect_score, 1),
             "critical_bonus": round(self.critical_bonus, 1),
             "composite_score": round(self.composite_score, 1),
@@ -690,6 +732,303 @@ class BenchmarkSummary:
                 k: round(v, 1) for k, v in self.category_accuracy_corrected.items()
             },
         }
+
+
+@dataclass
+class ModelCombination:
+    """Hauptmodell + Stringing-Spezialist (simulierte Kombination)."""
+
+    main: BenchmarkSummary
+    specialist: BenchmarkSummary
+    summary: BenchmarkSummary
+    specialist_calls: int
+    specialist_category: str = SPECIALIST_CATEGORY
+
+    @property
+    def main_model(self) -> str:
+        return self.main.model
+
+    @property
+    def specialist_model(self) -> str:
+        return self.specialist.model
+
+    @property
+    def scans(self) -> int:
+        return self.summary.total_scans
+
+    @property
+    def trigger_rate_pct(self) -> float:
+        return self.specialist_calls / self.scans * 100 if self.scans else 0.0
+
+    @property
+    def estimated_cost_per_scan_cents(self) -> float:
+        return self.summary.cost_per_scan_cents
+
+    @property
+    def estimated_latency_ms(self) -> float:
+        return self.summary.avg_latency
+
+    @property
+    def stringing_accuracy(self) -> float:
+        return self.summary.category_accuracy_corrected.get(
+            SPECIALIST_CATEGORY, 0.0
+        )
+
+    @property
+    def clean_accuracy(self) -> float:
+        return self.summary.category_accuracy_corrected.get("clean", 0.0)
+
+    def dict(self) -> dict:
+        """Kombination als JSON-freundliches Dictionary."""
+        main_acc = max(self.main.accuracy, self.main.accuracy_corrected)
+        combo_acc = max(self.summary.accuracy, self.summary.accuracy_corrected)
+        return {
+            "main_model": self.main_model,
+            "specialist_model": self.specialist_model,
+            "specialist_category": self.specialist_category,
+            "specialist_calls": self.specialist_calls,
+            "scans": self.scans,
+            "trigger_rate_pct": round(self.trigger_rate_pct, 1),
+            "estimated_cost_per_scan_cents": round(
+                self.estimated_cost_per_scan_cents, 3
+            ),
+            "estimated_cost_per_1000_scans_usd": round(
+                self.estimated_cost_per_scan_cents / 100 * 1000, 3
+            ),
+            "estimated_latency_ms": round(self.estimated_latency_ms, 0),
+            "main_cost_per_scan_cents": round(self.main.cost_per_scan_cents, 3),
+            "specialist_cost_per_scan_cents": round(
+                self.specialist.cost_per_scan_cents, 3
+            ),
+            "estimated_specialist_cost_per_scan_cents": round(
+                self.trigger_rate_pct / 100 * self.specialist.cost_per_scan_cents,
+                3,
+            ),
+            "accuracy_pct": round(self.summary.accuracy, 1),
+            "accuracy_corrected_pct": round(
+                self.summary.accuracy_corrected, 1
+            ),
+            "reliability_score": round(self.summary.reliability_score, 1),
+            "specialist_score": round(self.summary.specialist_score, 1),
+            "critical_defect_score": round(
+                self.summary.critical_defect_score, 1
+            ),
+            "stringing_accuracy_pct": round(self.stringing_accuracy, 1),
+            "clean_accuracy_pct": round(self.clean_accuracy, 1),
+            "category_accuracy": {
+                k: round(v, 1)
+                for k, v in self.summary.category_accuracy.items()
+            },
+            "category_accuracy_corrected": {
+                k: round(v, 1)
+                for k, v in self.summary.category_accuracy_corrected.items()
+            },
+            "gain_vs_main": {
+                "accuracy_pct": round(combo_acc - main_acc, 1),
+                "reliability_score": round(
+                    self.summary.reliability_score
+                    - self.main.reliability_score,
+                    1,
+                ),
+                "specialist_score": round(
+                    self.summary.specialist_score
+                    - self.main.specialist_score,
+                    1,
+                ),
+                "stringing_accuracy_pct": round(
+                    self.stringing_accuracy
+                    - self.main.category_accuracy_corrected.get(
+                        SPECIALIST_CATEGORY, 0.0
+                    ),
+                    1,
+                ),
+            },
+        }
+
+
+def _stringing_is_uncertain(
+    result: ModelResult,
+    *,
+    threshold: int,
+    margin: int,
+    confidence_threshold: float,
+) -> bool:
+    """True, wenn das Hauptmodell beim Stringing unsicher ist.
+
+    Gleiche Logik wie ``analyze_with_stringing_specialist`` in der Integration:
+    grenzwertiger Score nahe der Schwelle ODER niedrige Gesamt-Confidence,
+    solange der Score noch nicht klar oberhalb des Grenzbereichs liegt.
+    """
+    score = result.scores.get(SPECIALIST_SCORE_KEY, 0)
+    near_threshold = abs(score - threshold) <= margin
+    low_confidence = (
+        result.confidence < confidence_threshold
+        and score < threshold + margin
+    )
+    return near_threshold or low_confidence
+
+
+def simulate_stringing_specialist(
+    main: BenchmarkSummary,
+    specialist: BenchmarkSummary,
+    *,
+    main_threshold: int,
+    margin: int = SPECIALIST_MARGIN,
+    confidence_threshold: float = SPECIALIST_CONFIDENCE,
+) -> ModelCombination:
+    """Simuliert die Kombination aus Hauptmodell und Stringing-Spezialist.
+
+    Der Spezialist wird nur für Frames aufgerufen, bei denen das Hauptmodell
+    unsicher ist. Übernommen wird ausschließlich ein HÖHERER Stringing-Score
+    (False-Negative-Schutz); alle anderen Scores bleiben vom Hauptmodell.
+    Die kombinierten Kosten enthalten den Spezialisten nur für diese Frames
+    und sind deshalb eine Schätzung.
+    """
+    specialist_by_file = {
+        r.image_file: r for r in specialist.results if r.ok
+    }
+    combined_results: list[ModelResult] = []
+    specialist_calls = 0
+
+    for result in main.results:
+        if not result.ok:
+            combined_results.append(result)
+            continue
+
+        specialist_result = specialist_by_file.get(result.image_file)
+        triggered = specialist_result is not None and _stringing_is_uncertain(
+            result,
+            threshold=main_threshold,
+            margin=margin,
+            confidence_threshold=confidence_threshold,
+        )
+
+        scores = dict(result.scores)
+        cost = result.est_cost_usd
+        latency = result.latency_ms
+        confidence = result.confidence
+        observations = result.observations
+        reasoning = result.reasoning
+
+        if triggered:
+            specialist_calls += 1
+            cost += specialist_result.est_cost_usd
+            latency += specialist_result.latency_ms
+            confidence = max(confidence, specialist_result.confidence)
+            specialist_score = specialist_result.scores.get(
+                SPECIALIST_SCORE_KEY, 0
+            )
+            if specialist_score > scores.get(SPECIALIST_SCORE_KEY, 0):
+                scores[SPECIALIST_SCORE_KEY] = specialist_score
+                observations = (
+                    specialist_result.observations or observations
+                )
+                reasoning = (
+                    f"[Stringing-Spezialist: {specialist.model}] "
+                    f"{specialist_result.reasoning or reasoning}"
+                )
+
+        combined_results.append(
+            ModelResult(
+                model=f"{main.model} + {specialist.model}",
+                image_file=result.image_file,
+                category=result.category,
+                latency_ms=latency,
+                input_tokens=result.input_tokens
+                + (
+                    specialist_result.input_tokens
+                    if triggered
+                    else 0
+                ),
+                output_tokens=result.output_tokens
+                + (
+                    specialist_result.output_tokens
+                    if triggered
+                    else 0
+                ),
+                est_cost_usd=cost,
+                scores=scores,
+                observations=observations,
+                confidence=confidence,
+                reasoning=reasoning,
+                error=result.error,
+            )
+        )
+
+    label = f"{main.model} + {specialist.model}"
+    return ModelCombination(
+        main=main,
+        specialist=specialist,
+        summary=BenchmarkSummary(model=label, results=combined_results),
+        specialist_calls=specialist_calls,
+    )
+
+
+def analyze_combinations(
+    summaries: list[BenchmarkSummary],
+    thresholds_by_model: dict[str, dict],
+) -> list[ModelCombination]:
+    """Alle sinnvollen Hauptmodell/Spezialist-Kombinationen bewerten.
+
+    Gefiltert wird konservativ:
+    - Hauptmodell muss die Mindest-Accuracy erreichen.
+    - Spezialist muss beim Stringing deutlich besser sein (>= 90% und
+      mindestens 5 Prozentpunkte besser als das Hauptmodell).
+    - Die Kombination muss den Specialist-Score des Hauptmodells verbessern
+      (Stringing + Clean + Accuracy + Critical Defects + Kosten + Speed).
+
+    Sortiert nach Specialist-Score, dann Reliability, dann Accuracy, dann
+    geschätzten Kosten.
+    """
+    combinations: list[ModelCombination] = []
+
+    for main in summaries:
+        main_accuracy = max(main.accuracy, main.accuracy_corrected)
+        if main_accuracy < MIN_COMBINATION_MAIN_ACCURACY:
+            continue
+        main_stringing = main.category_accuracy_corrected.get(
+            SPECIALIST_CATEGORY, 0.0
+        )
+
+        for specialist in summaries:
+            if specialist is main:
+                continue
+            specialist_stringing = specialist.category_accuracy_corrected.get(
+                SPECIALIST_CATEGORY, 0.0
+            )
+            if specialist_stringing < MIN_SPECIALIST_STRINGING_ACCURACY:
+                continue
+            if (
+                specialist_stringing - main_stringing
+                < MIN_SPECIALIST_STRINGING_GAIN
+            ):
+                continue
+
+            main_threshold = thresholds_from_recommendations(
+                thresholds_by_model.get(main.model, {})
+            )["stringing_threshold"]
+            combination = simulate_stringing_specialist(
+                main,
+                specialist,
+                main_threshold=main_threshold,
+            )
+            if (
+                combination.summary.specialist_score
+                <= main.specialist_score
+            ):
+                continue
+            combinations.append(combination)
+
+    combinations.sort(
+        key=lambda c: (
+            c.summary.specialist_score,
+            c.summary.reliability_score,
+            max(c.summary.accuracy, c.summary.accuracy_corrected),
+            -c.estimated_cost_per_scan_cents,
+        ),
+        reverse=True,
+    )
+    return combinations
 
 
 # ---------------------------------------------------------------------------
@@ -959,6 +1298,87 @@ def print_threshold_recommendations(
     print(f"{'='*80}")
 
 
+def print_combination_recommendations(
+    combinations: list[ModelCombination],
+    recommended: ModelCombination | None,
+    best_single: BenchmarkSummary | None,
+) -> None:
+    """Gibt die besten Modell-Kombinationen formatiert aus."""
+    print(f"\n{'='*80}")
+    print("  🧩 MODELL-KOMBINATION: Hauptmodell + Stringing-Spezialist")
+    print(f"{'='*80}")
+
+    if not combinations:
+        print("  Keine sinnvolle Kombination gefunden (Spezialist bringt keinen Vorteil).")
+        return
+
+    print(
+        f"\n  {'Hauptmodell':<26} {'Spezialist':<24} {'Trigger':>7} "
+        f"{'Acc':>6} {'Spec':>6} {'Rel':>6} {'~¢/Scan':>8} {'~ms':>7}"
+    )
+    print(
+        f"  {'-'*26} {'-'*24} {'-'*7} {'-'*6} {'-'*6} {'-'*6} "
+        f"{'-'*8} {'-'*7}"
+    )
+    for combo in combinations[:8]:
+        marker = "→" if combo is recommended else " "
+        print(
+            f"  {marker} {combo.main_model:<24} {combo.specialist_model:<24} "
+            f"{combo.trigger_rate_pct:>6.1f}% {combo.summary.accuracy:>5.1f}% "
+            f"{combo.summary.specialist_score:>5.1f} "
+            f"{combo.summary.reliability_score:>5.1f} "
+            f"{combo.estimated_cost_per_scan_cents:>7.2f}¢ "
+            f"{combo.estimated_latency_ms:>6.0f}"
+        )
+
+    if recommended is None:
+        print(
+            "\n  → Keine Kombination schlägt das beste Einzelmodell "
+            f"({best_single.model if best_single else 'N/A'})."
+        )
+        return
+
+    c = recommended
+    print(f"\n{'─'*80}")
+    print(
+        f"  Empfehlung: {c.main_model} (Hauptmodell) + "
+        f"{c.specialist_model} (Stringing-Spezialist)"
+    )
+    print(f"{'─'*80}")
+    print(
+        f"  Stringing: {c.stringing_accuracy:.1f}% "
+        f"(Hauptmodell allein: "
+        f"{c.main.category_accuracy_corrected.get(SPECIALIST_CATEGORY, 0):.1f}%)"
+    )
+    print(
+        f"  Clean: {c.clean_accuracy:.1f}% | "
+        f"Accuracy: {c.summary.accuracy:.1f}% "
+        f"(korrigiert {c.summary.accuracy_corrected:.1f}%)"
+    )
+    print(
+        f"  Specialist-Score: {c.summary.specialist_score:.1f} "
+        f"(Hauptmodell allein: {c.main.specialist_score:.1f}) | "
+        f"Reliability: {c.summary.reliability_score:.1f}"
+    )
+    print(
+        f"  Spezialist-Aufrufe: {c.specialist_calls}/{c.scans} Frames "
+        f"({c.trigger_rate_pct:.1f}%)"
+    )
+    print(
+        f"  Geschätzte Kosten: {c.estimated_cost_per_scan_cents:.3f}¢/Scan "
+        f"(Hauptmodell {c.main.cost_per_scan_cents:.3f}¢ + "
+        f"Spezialist {c.trigger_rate_pct / 100 * c.specialist.cost_per_scan_cents:.3f}¢)"
+    )
+    print(
+        f"  Geschätzte Latenz: {c.estimated_latency_ms:.0f}ms "
+        f"(nur bei den {c.trigger_rate_pct:.1f}% Eskalations-Frames)"
+    )
+    print(
+        "  Hinweis: Die Kombinationskosten sind eine SCHÄTZUNG, weil der "
+        "Spezialist nur bei Stringing-Unsicherheit aufgerufen wird."
+    )
+
+
 # ---------------------------------------------------------------------------
 # Hilfsfunktionen
 # ---------------------------------------------------------------------------
@@ -1177,6 +1597,86 @@ def apply_default_model(model: str, project_root: Path) -> bool:
     return True
 
 
+def apply_default_specialist(
+    combination: dict | None, project_root: Path
+) -> bool:
+    """Schreibt die Stringing-Spezialist-Defaults in const.py.
+
+    Bei einer empfohlenen Kombination wird der Modus aktiviert und das
+    Spezialisten-Modell gesetzt. Ohne Kombination wird nur deaktiviert.
+    """
+    const_path = (
+        project_root / "custom_components" / "bambu_stringing" / "const.py"
+    )
+    if not const_path.exists():
+        print(f"  const.py nicht gefunden: {const_path}")
+        return False
+
+    content = const_path.read_text()
+    new_content = content
+    enabled = combination is not None
+    new_content, n = re.subn(
+        r"(DEFAULT_STRINGING_SPECIALIST_ENABLED:\s*Final\s*=\s*)(True|False)",
+        rf"\g<1>{enabled}",
+        new_content,
+    )
+    if n:
+        print(
+            "  DEFAULT_STRINGING_SPECIALIST_ENABLED auf "
+            f"{enabled} gesetzt"
+        )
+    else:
+        print(
+            "  WARN: DEFAULT_STRINGING_SPECIALIST_ENABLED nicht gefunden "
+            "in const.py"
+        )
+
+    if combination is not None:
+        specialist = combination["specialist_model"]
+        new_content, n = re.subn(
+            r'(DEFAULT_STRINGING_SPECIALIST_MODEL:\s*Final\s*=\s*")[^"]*(")',
+            rf"\g<1>{specialist}\g<2>",
+            new_content,
+        )
+        if n:
+            print(
+                "  DEFAULT_STRINGING_SPECIALIST_MODEL auf "
+                f"'{specialist}' gesetzt"
+            )
+        else:
+            print(
+                "  WARN: DEFAULT_STRINGING_SPECIALIST_MODEL nicht gefunden "
+                "in const.py"
+            )
+
+    # Eskalationsbereich und Confidence-Schwelle ebenfalls übernehmen.
+    new_content, n = re.subn(
+        r"(DEFAULT_STRINGING_SPECIALIST_MARGIN:\s*Final\s*=\s*)[0-9.]+",
+        rf"\g<1>{SPECIALIST_MARGIN}",
+        new_content,
+    )
+    if n:
+        print(
+            "  DEFAULT_STRINGING_SPECIALIST_MARGIN auf "
+            f"{SPECIALIST_MARGIN} gesetzt"
+        )
+    new_content, n = re.subn(
+        r"(DEFAULT_STRINGING_SPECIALIST_CONFIDENCE:\s*Final\s*=\s*)[0-9.]+",
+        rf"\g<1>{SPECIALIST_CONFIDENCE}",
+        new_content,
+    )
+    if n:
+        print(
+            "  DEFAULT_STRINGING_SPECIALIST_CONFIDENCE auf "
+            f"{SPECIALIST_CONFIDENCE} gesetzt"
+        )
+
+    if new_content == content:
+        return False
+    const_path.write_text(new_content)
+    return True
+
+
 # Benchmark-Key -> (DEFAULT-Konstante, MIN-Konstante, MAX-Konstante, float?)
 DEFAULT_THRESHOLD_KEYS = {
     "stringing_threshold": (
@@ -1341,7 +1841,7 @@ async def run_benchmark(
 ):
     if aiohttp is None:
         print("\nFEHLER: aiohttp ist nicht installiert. Installation: pip install aiohttp")
-        return None, {}
+        return None, {}, None
 
     summaries: list[BenchmarkSummary] = []
 
@@ -1349,7 +1849,7 @@ async def run_benchmark(
     if not prepared:
         print("\nFEHLER: Keine lokalen Bilder gefunden.")
         print(f"  Bilder müssen in {images_dir} liegen.")
-        return None, {}
+        return None, {}, None
 
     print(f"\n{'='*70}")
     print(f"  Benchmark: {len(models)} Modelle x {len(prepared)} Bilder")
@@ -1403,7 +1903,7 @@ def evaluate_and_save(
     summaries: list[BenchmarkSummary],
     concurrency: int,
     timestamp: str | None = None,
-) -> tuple[str | None, dict]:
+) -> tuple[str | None, dict, dict | None]:
     """Auswertung, Konsolenreport und results.json + benchmark_data.json."""
     # Auswertung
     print(f"\n{'='*80}")
@@ -1474,7 +1974,7 @@ def evaluate_and_save(
         ]
         if weak_cats:
             print(f"\n  ⚠  {recommended.model} ist schwach bei: {', '.join(weak_cats)}")
-            print(f"     → Erwäge Critical Ensemble (glm-5-3-flash + medium) für diese Kategorien!")
+            print(f"     → Erwäge Critical Ensemble (glm-5-3-flash + zweites Modell) für diese Kategorien!")
             # Finde beste Alternative für schwache Kategorien
             for cat in weak_cats:
                 best = best_per_cat.get(cat)
@@ -1595,10 +2095,10 @@ def evaluate_and_save(
         and s.category_accuracy_corrected.get("stringing", 0.0) >= MIN_STRINGING_FOR_RECOMMENDATION
     ]
     if eligible_models:
-        recommended = max(eligible_models, key=lambda s: s.reliability_score)
+        best_single = max(eligible_models, key=lambda s: s.reliability_score)
     else:
         # Fallback: Bestes verfügbares Modell (mit Warnung)
-        recommended = best_reliability or best_production or best_composite or best_value
+        best_single = best_reliability or best_production or best_composite or best_value
         ineligible = [
             s for s in summaries
             if max(s.accuracy, s.accuracy_corrected) < MIN_ACCURACY_FOR_RECOMMENDATION
@@ -1608,35 +2108,129 @@ def evaluate_and_save(
         print(f"     Nicht qualifizierte Modelle: {', '.join(s.model for s in ineligible)}")
         print(f"     Empfehlung basiert auf bestem verfügbaren Modell (trotz Risiko!).")
 
-    print(f"\n{'─'*80}")
-    print(f"  🎯 EMPFEHLUNG FÜR DEFAULT_MODEL: {recommended.model if recommended else 'N/A'}")
-    print(f"     (basierend auf Reliability Score v3.4 — Critical Defects + Genauigkeit + Preis)")
-    if recommended:
-        best_acc_val = max(recommended.accuracy, recommended.accuracy_corrected)
-        acc_source = "korrigiert" if recommended.accuracy_corrected > recommended.accuracy else "roh"
-        cat_acc = recommended.category_accuracy_corrected
-        str_acc = cat_acc.get("stringing", 0.0)
-        spa_acc = cat_acc.get("spaghetti", 0.0)
-        crit_bonus = recommended.critical_bonus
-        crit_marker = " ⭐ PERFEKT" if crit_bonus >= 15 else ""
-        print(f"     Accuracy: {recommended.accuracy:.1f}% → {recommended.accuracy_corrected:.1f}% (korrigiert, beste: {best_acc_val:.1f}% {acc_source})")
-        print(f"     Critical Defects: Stringing {str_acc:.1f}%, Spaghetti {spa_acc:.1f}%{crit_marker} (Score {recommended.critical_defect_score:.1f}, Bonus +{crit_bonus:.1f})")
-        print(f"     Kosten: {recommended.cost_per_scan_cents:.2f}¢/Scan | Latenz: {recommended.avg_latency:.0f}ms")
-        print(f"     Reliability Score: {recommended.reliability_score:.1f} | Production Score: {recommended.production_score:.1f}")
-        print(f"     Bei 1000 Scans/Monat: ~${recommended.cost_per_scan * 1000:.2f}/Monat")
-    print(f"{'='*80}")
-
     # Threshold-Analyse: jedes Modell bekommt seine eigenen Schwellenwerte,
-    # abgeleitet aus der eigenen Score-Verteilung
+    # abgeleitet aus der eigenen Score-Verteilung. Muss VOR der
+    # Kombinations-Simulation laufen, weil die Stringing-Schwelle des
+    # Hauptmodells den Eskalationsbereich bestimmt.
     thresholds_by_model = analyze_thresholds(summaries)
-    print_threshold_recommendations(
-        thresholds_by_model, recommended.model if recommended else None
+
+    # Beste Kombination aus Hauptmodell + Stringing-Spezialist simulieren.
+    # Nur empfehlen, wenn sie das beste Einzelmodell nach Reliability schlägt.
+    combinations = analyze_combinations(summaries, thresholds_by_model)
+    best_combination = combinations[0] if combinations else None
+    if (
+        best_combination is not None
+        and best_single is not None
+        and best_combination.summary.specialist_score
+        <= best_single.specialist_score
+    ):
+        best_combination = None
+
+    print_combination_recommendations(
+        combinations, best_combination, best_single
     )
 
-    # Flache Schwellenwert-Struktur des empfohlenen Modells (für JSON/const.py)
-    if recommended:
+    # Finale Empfehlung: Kombination (falls besser) oder Einzelmodell.
+    if best_combination is not None:
+        recommended_model_name = best_combination.main_model
+        recommended_mode = "stringing_specialist"
+        recommended_summary = best_combination.main
+        recommended_specialist = best_combination.specialist_model
+        recommended_combination = best_combination.dict()
+    else:
+        recommended_model_name = best_single.model if best_single else None
+        recommended_mode = "single_model"
+        recommended_summary = best_single
+        recommended_specialist = None
+        recommended_combination = None
+
+    print(f"\n{'─'*80}")
+    if best_combination is not None:
+        c = best_combination
+        print(
+            f"  🎯 EMPFEHLUNG FÜR DEFAULT_MODEL: {c.main_model} "
+            f"+ {c.specialist_model} (Stringing-Spezialist)"
+        )
+        print(
+            "     (Hauptmodell für alle Defekte; Spezialist nur bei "
+            "Stringing-Unsicherheit)"
+        )
+        print(
+            f"     Accuracy: {c.summary.accuracy:.1f}% → "
+            f"{c.summary.accuracy_corrected:.1f}% (korrigiert)"
+        )
+        print(
+            f"     Stringing: {c.stringing_accuracy:.1f}% | "
+            f"Clean: {c.clean_accuracy:.1f}% | "
+            f"Specialist-Score: {c.summary.specialist_score:.1f} | "
+            f"Reliability: {c.summary.reliability_score:.1f}"
+        )
+        print(
+            f"     Geschätzte Kosten: {c.estimated_cost_per_scan_cents:.3f}¢/Scan "
+            f"(Spezialist in {c.trigger_rate_pct:.1f}% der Frames) | "
+            f"~{c.estimated_latency_ms:.0f}ms"
+        )
+        print(
+            f"     Bei 1000 Scans/Monat: ~$"
+            f"{c.estimated_cost_per_scan_cents / 100 * 1000:.2f}/Monat "
+            f"(Schätzung)"
+        )
+    else:
+        print(
+            f"  🎯 EMPFEHLUNG FÜR DEFAULT_MODEL: "
+            f"{best_single.model if best_single else 'N/A'}"
+        )
+        print(
+            "     (basierend auf Reliability Score v3.4 — "
+            "Critical Defects + Genauigkeit + Preis)"
+        )
+        if best_single:
+            best_acc_val = max(
+                best_single.accuracy, best_single.accuracy_corrected
+            )
+            acc_source = (
+                "korrigiert"
+                if best_single.accuracy_corrected > best_single.accuracy
+                else "roh"
+            )
+            cat_acc = best_single.category_accuracy_corrected
+            str_acc = cat_acc.get("stringing", 0.0)
+            spa_acc = cat_acc.get("spaghetti", 0.0)
+            crit_bonus = best_single.critical_bonus
+            crit_marker = " ⭐ PERFEKT" if crit_bonus >= 15 else ""
+            print(
+                f"     Accuracy: {best_single.accuracy:.1f}% → "
+                f"{best_single.accuracy_corrected:.1f}% (korrigiert, "
+                f"beste: {best_acc_val:.1f}% {acc_source})"
+            )
+            print(
+                f"     Critical Defects: Stringing {str_acc:.1f}%, "
+                f"Spaghetti {spa_acc:.1f}%{crit_marker} "
+                f"(Score {best_single.critical_defect_score:.1f}, "
+                f"Bonus +{crit_bonus:.1f})"
+            )
+            print(
+                f"     Kosten: {best_single.cost_per_scan_cents:.2f}¢/Scan | "
+                f"Latenz: {best_single.avg_latency:.0f}ms"
+            )
+            print(
+                f"     Reliability Score: {best_single.reliability_score:.1f} "
+                f"| Production Score: {best_single.production_score:.1f}"
+            )
+            print(
+                f"     Bei 1000 Scans/Monat: ~$"
+                f"{best_single.cost_per_scan * 1000:.2f}/Monat"
+            )
+    print(f"{'='*80}")
+
+    print_threshold_recommendations(
+        thresholds_by_model, recommended_model_name
+    )
+
+    # Flache Schwellenwert-Struktur des empfohlenen Hauptmodells (für JSON/const.py)
+    if recommended_model_name:
         thresholds_simple = thresholds_from_recommendations(
-            thresholds_by_model.get(recommended.model, {})
+            thresholds_by_model.get(recommended_model_name, {})
         )
     else:
         thresholds_simple = dict(THRESHOLD_FALLBACKS)
@@ -1646,8 +2240,18 @@ def evaluate_and_save(
     out_data = {
         "timestamp": timestamp or time.strftime("%Y-%m-%d %H:%M:%S"),
         "concurrency": concurrency,
-        "recommended_model": recommended.model if recommended else None,
+        "recommended_mode": recommended_mode,
+        "recommended_model": recommended_model_name,
+        "recommended_specialist_model": recommended_specialist,
+        "recommended_specialist_category": (
+            SPECIALIST_CATEGORY if best_combination is not None else None
+        ),
+        "best_combination": (
+            combinations[0].dict() if combinations else None
+        ),
+        "recommended_combination": recommended_combination,
         "recommended_thresholds": thresholds_simple,
+        "combinations": [c.dict() for c in combinations],
         "threshold_analysis": thresholds_by_model,
         "recommendations": {
             "best_accuracy": best_acc.summary_dict() if best_acc else None,
@@ -1655,6 +2259,9 @@ def evaluate_and_save(
             "best_reliability": best_reliability.summary_dict() if best_reliability else None,
             "best_value": best_value.summary_dict() if best_value else None,
             "best_production": best_production.summary_dict() if best_production else None,
+            "best_combination": (
+                best_combination.dict() if best_combination else None
+            ),
             "best_speed": {
                 "model": best_speed.model,
                 "avg_latency_ms": round(best_speed.avg_latency, 0),
@@ -1697,33 +2304,65 @@ def evaluate_and_save(
 
     # Empfehlung für Integration exportieren
     rec_path = Path(__file__).parent.parent / "custom_components" / "bambu_stringing" / "benchmark_data.json"
+    if best_combination is not None:
+        c = best_combination
+        recommended_reason = (
+            f"Stringing-Spezialist: {c.main_model} (Hauptmodell) + "
+            f"{c.specialist_model} (Spezialist). "
+            f"Spezialist nur bei Stringing-Unsicherheit, "
+            f"{c.trigger_rate_pct:.1f}% der Frames; geschätzt "
+            f"{c.estimated_cost_per_scan_cents:.2f}¢/Scan. "
+            f"Stringing {c.stringing_accuracy:.0f}% "
+            f"(Hauptmodell allein "
+            f"{c.main.category_accuracy_corrected.get(SPECIALIST_CATEGORY, 0):.0f}%), "
+            f"Clean {c.clean_accuracy:.0f}%, "
+            f"Specialist-Score {c.summary.specialist_score:.1f} "
+            f"(bestes Einzelmodell "
+            f"{best_single.specialist_score if best_single else 0:.1f}), "
+            f"Reliability {c.summary.reliability_score:.1f}."
+        )
+    elif best_single is not None:
+        recommended_reason = (
+            f"Reliability Score v3.4 ({best_single.reliability_score:.1f}): "
+            f"Critical Defects {best_single.critical_defect_score:.1f}% "
+            f"(Stringing {best_single.category_accuracy_corrected.get('stringing', 0):.0f}%, "
+            f"Spaghetti {best_single.category_accuracy_corrected.get('spaghetti', 0):.0f}%), "
+            f"Accuracy {max(best_single.accuracy, best_single.accuracy_corrected):.1f}%, "
+            f"{best_single.cost_per_scan_cents:.2f}¢/Scan, "
+            f"{best_single.avg_latency:.0f}ms Latenz"
+        )
+    else:
+        recommended_reason = None
+
+    notes_summary = recommended_summary
     rec_data = {
         "timestamp": out_data["timestamp"],
         "prompt_version": "3.2",
-        "recommended_model": recommended.model if recommended else None,
-        "recommended_reason": (
-            f"Reliability Score v3.4 ({recommended.reliability_score:.1f}): "
-            f"Critical Defects {recommended.critical_defect_score:.1f}% "
-            f"(Stringing {recommended.category_accuracy_corrected.get('stringing', 0):.0f}%, "
-            f"Spaghetti {recommended.category_accuracy_corrected.get('spaghetti', 0):.0f}%), "
-            f"Accuracy {max(recommended.accuracy, recommended.accuracy_corrected):.1f}%, "
-            f"{recommended.cost_per_scan_cents:.2f}¢/Scan, "
-            f"{recommended.avg_latency:.0f}ms Latenz"
-        ) if recommended else None,
-        "recommended_mode": "single_model",
+        "recommended_mode": recommended_mode,
+        "recommended_model": recommended_model_name,
+        "recommended_specialist_model": recommended_specialist,
+        "recommended_specialist_category": (
+            SPECIALIST_CATEGORY if best_combination is not None else None
+        ),
+        "best_combination": (
+            combinations[0].dict() if combinations else None
+        ),
+        "recommended_combination": recommended_combination,
+        "combinations": [c.dict() for c in combinations],
+        "recommended_reason": recommended_reason,
         "recommended_thresholds": thresholds_simple,
         "threshold_notes": {
-            "stringing": f"glm Positive: {sorted(set(r.scores.get('stringing_score', 0) for r in recommended.results if r.category == 'stringing'))}, "
-                       f"Negative max: {max((r.scores.get('stringing_score', 0) for r in recommended.results if r.category != 'stringing'), default=0)}",
-            "spaghetti": f"Positive: {sorted(set(r.scores.get('spaghetti_score', 0) for r in recommended.results if r.category == 'spaghetti'))}, "
-                        f"Negative max: {max((r.scores.get('spaghetti_score', 0) for r in recommended.results if r.category != 'spaghetti'), default=0)}",
-            "warping": f"Positive: {sorted(set(r.scores.get('warping_score', 0) for r in recommended.results if r.category == 'warping'))}, "
-                      f"Negative max: {max((r.scores.get('warping_score', 0) for r in recommended.results if r.category != 'warping'), default=0)}",
-            "layer_shift": f"Positive: {sorted(set(r.scores.get('layer_shift_score', 0) for r in recommended.results if r.category == 'layer_shift'))}, "
-                          f"Negative max: {max((r.scores.get('layer_shift_score', 0) for r in recommended.results if r.category != 'layer_shift'), default=0)}",
-            "min_confidence": f"Ø Confidence korrekt: {sum(r.confidence for r in recommended.results if r.ok) / max(len([r for r in recommended.results if r.ok]), 1):.2f}, "
-                             f"falsch: {sum(r.confidence for r in recommended.results if not r.ok) / max(len([r for r in recommended.results if not r.ok]), 1):.2f}",
-        } if recommended else {},
+            "stringing": f"Positive: {sorted(set(r.scores.get('stringing_score', 0) for r in notes_summary.results if r.category == 'stringing'))}, "
+                       f"Negative max: {max((r.scores.get('stringing_score', 0) for r in notes_summary.results if r.category != 'stringing'), default=0)}",
+            "spaghetti": f"Positive: {sorted(set(r.scores.get('spaghetti_score', 0) for r in notes_summary.results if r.category == 'spaghetti'))}, "
+                        f"Negative max: {max((r.scores.get('spaghetti_score', 0) for r in notes_summary.results if r.category != 'spaghetti'), default=0)}",
+            "warping": f"Positive: {sorted(set(r.scores.get('warping_score', 0) for r in notes_summary.results if r.category == 'warping'))}, "
+                      f"Negative max: {max((r.scores.get('warping_score', 0) for r in notes_summary.results if r.category != 'warping'), default=0)}",
+            "layer_shift": f"Positive: {sorted(set(r.scores.get('layer_shift_score', 0) for r in notes_summary.results if r.category == 'layer_shift'))}, "
+                          f"Negative max: {max((r.scores.get('layer_shift_score', 0) for r in notes_summary.results if r.category != 'layer_shift'), default=0)}",
+            "min_confidence": f"Ø Confidence korrekt: {sum(r.confidence for r in notes_summary.results if r.ok) / max(len([r for r in notes_summary.results if r.ok]), 1):.2f}, "
+                             f"falsch: {sum(r.confidence for r in notes_summary.results if not r.ok) / max(len([r for r in notes_summary.results if not r.ok]), 1):.2f}",
+        } if notes_summary else {},
         "models": [
             {
                 "model": s.model,
@@ -1734,6 +2373,7 @@ def evaluate_and_save(
                 "value_score": round(s.value_score, 1),
                 "production_score": round(s.production_score, 1),
                 "reliability_score": round(s.reliability_score, 1),
+                "specialist_score": round(s.specialist_score, 1),
                 "critical_defect_score": round(s.critical_defect_score, 1),
                 "critical_bonus": round(s.critical_bonus, 1),
                 "category_accuracy": {
@@ -1761,14 +2401,17 @@ def evaluate_and_save(
                 "cost_per_scan_cents": round(s.cost_per_scan_cents, 3),
                 "avg_latency_ms": round(s.avg_latency, 0),
                 "reliability_score": round(s.reliability_score, 1),
+                "specialist_score": round(s.specialist_score, 1),
                 "critical_defect_score": round(s.critical_defect_score, 1),
                 "verdict": (
+                    "🏆 EMPFOHLEN als Hauptmodell — Stringing-Spezialist ergänzt"
+                    if best_combination is not None
+                    and s.model == best_combination.main_model else
+                    "🎯 EMPFOHLEN als Stringing-Spezialist"
+                    if best_combination is not None
+                    and s.model == best_combination.specialist_model else
                     "🏆 EMPFOHLEN — 100% bei kritischen Defekten, günstigstes Modell"
                     if s.critical_bonus >= 15 else
-                    "⚠️ Schnellstes, aber " + (
-                        "nur 66.7% Stringing" if s.category_accuracy_corrected.get('stringing', 0) < 70
-                        else "mittlere Genauigkeit"
-                    ) if s.model == "mistral-medium-latest" else
                     "🐢 Zu langsam und teuer für Live-Betrieb"
                     if s.avg_latency > 10000 else
                     "❌ NICHT EMPFOHLEN — Zu ungenau"
@@ -1781,12 +2424,17 @@ def evaluate_and_save(
         "warnings": [
             "Plausibility Rules können Accuracy verschlechtern — immer max(raw, corrected) verwenden!",
             "Layer-Shift Erkennung variiert stark zwischen Modell-Versionen.",
+            "Kombinationskosten sind eine Schätzung: Der Stringing-Spezialist wird nur bei Unsicherheit aufgerufen.",
         ],
     }
     rec_path.write_text(json.dumps(rec_data, indent=2, ensure_ascii=False))
     print(f"  Integration-Daten:    {rec_path}")
 
-    return (recommended.model if recommended else None), thresholds_simple
+    return (
+        recommended_model_name,
+        thresholds_simple,
+        recommended_combination,
+    )
 
 
 def main():
@@ -1818,8 +2466,8 @@ def main():
         "--apply-default",
         action="store_true",
         help=(
-            "Bestes Modell als DEFAULT_MODEL in const.py setzen und dessen "
-            "Schwellenwerte als DEFAULT_*-Konstanten übernehmen"
+            "Empfohlenes Hauptmodell als DEFAULT_MODEL, dessen Schwellenwerte "
+            "und die Stringing-Spezialist-Defaults in const.py übernehmen"
         ),
     )
     parser.add_argument(
@@ -1842,9 +2490,13 @@ def main():
             print("FEHLER: Keine Modelle in results.json gefunden.")
             sys.exit(1)
         print(f"Aus results.json geladen: {len(summaries)} Modelle ({timestamp})")
-        best_model, best_thresholds = evaluate_and_save(summaries, concurrency, timestamp)
+        best_model, best_thresholds, best_combination = evaluate_and_save(
+            summaries, concurrency, timestamp
+        )
         if args.apply_default and best_model:
-            _apply_to_integration(best_model, best_thresholds)
+            _apply_to_integration(
+                best_model, best_thresholds, best_combination
+            )
         return
 
     api_key = load_api_key(args)
@@ -1854,22 +2506,27 @@ def main():
     print(f"Bilder:  {len(IMAGES)} (lokal aus images/)")
 
     images_dir = Path(__file__).parent / "images"
-    best_model, best_thresholds = asyncio.run(
+    best_model, best_thresholds, best_combination = asyncio.run(
         run_benchmark(api_key, args.models, images_dir, args.concurrency, args.max_retries)
     )
 
     if args.apply_default and best_model:
-        _apply_to_integration(best_model, best_thresholds)
+        _apply_to_integration(best_model, best_thresholds, best_combination)
 
 
-def _apply_to_integration(best_model: str, best_thresholds: dict) -> None:
-    """Bestes Modell + dessen Schwellenwerte in die Integration schreiben."""
+def _apply_to_integration(
+    best_model: str,
+    best_thresholds: dict,
+    best_combination: dict | None = None,
+) -> None:
+    """Bestes Modell + Schwellenwerte + Spezialist in die Integration schreiben."""
     project_root = Path(__file__).parent.parent
     print(f"\n{'─'*70}")
-    print("  DEFAULTS aktualisieren (Modell + Schwellenwerte)")
+    print("  DEFAULTS aktualisieren (Modell + Schwellenwerte + Spezialist)")
     print(f"{'─'*70}")
     apply_default_model(best_model, project_root)
     apply_default_thresholds(best_thresholds, project_root)
+    apply_default_specialist(best_combination, project_root)
 
 
 if __name__ == "__main__":

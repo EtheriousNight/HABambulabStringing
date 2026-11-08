@@ -44,6 +44,40 @@ _DEFECT_KEYWORDS = (
     "scarring",
 )
 
+# Negations that turn a defect keyword into a clean statement, e.g.
+# "keine Fäden oder Ablösungen erkennbar" must not count as a defect mention.
+_NEGATION_WORDS = (
+    "kein",
+    "keine",
+    "keinen",
+    "keinem",
+    "keiner",
+    "nicht",
+    "ohne",
+    "no ",
+    "not ",
+    "free of",
+    "frei von",
+)
+
+
+def _mentions_defect(observations: str) -> bool:
+    """Return True only for non-negated defect mentions.
+
+    The model often writes clean results as "keine Fäden oder Ablösungen
+    erkennbar". A plain keyword match would treat that as a contradiction and
+    discard every clean frame. Split into clauses on punctuation/conjunctions
+    and ignore clauses that contain a negation.
+    """
+    lowered = observations.lower()
+    for clause in re.split(r"[,;:.!?]|\baber\b|\bhowever\b", lowered):
+        if not any(word in clause for word in _DEFECT_KEYWORDS):
+            continue
+        if any(neg in clause for neg in _NEGATION_WORDS):
+            continue
+        return True
+    return False
+
 
 class AnalysisError(Exception):
     """Raised when a frame could not be analysed or the answer is invalid.
@@ -394,8 +428,7 @@ def check_plausibility(result: AnalysisResult, *, apply_rules: bool = True) -> A
             so the integration defaults to False.
     """
     if result.observations:
-        lowered = result.observations.lower()
-        has_defect_word = any(word in lowered for word in _DEFECT_KEYWORDS)
+        has_defect_word = _mentions_defect(result.observations)
         if (
             has_defect_word
             and result.stringing_score <= 15
@@ -527,6 +560,88 @@ async def analyze_with_ensemble(
             confidence=max(quick.confidence, detailed.confidence),
             reasoning=detailed.reasoning,
         )
+
+
+async def analyze_with_stringing_specialist(
+    post_json: Callable[..., Awaitable[Any]],
+    *,
+    api_key: str,
+    frame: bytes,
+    context: str = "",
+    main_model: str,
+    specialist_model: str,
+    stringing_threshold: int = 55,
+    uncertainty_margin: int = 15,
+    confidence_threshold: float = 0.85,
+    plausibility_rules_enabled: bool = False,
+) -> AnalysisResult:
+    """Hauptmodell + Stringing-Spezialist (Benchmark-optimierte Kombination).
+
+    Das Hauptmodell analysiert jeden Frame. Der Spezialist wird nur dann
+    zusätzlich aufgerufen, wenn das Hauptmodell beim Stringing unsicher ist:
+
+    - ``stringing_score`` liegt höchstens ``uncertainty_margin`` Punkte von
+      der Stringing-Schwelle entfernt (grenzwertiger Bereich), oder
+    - die Gesamt-Confidence liegt unter ``confidence_threshold``.
+
+    Ist der Spezialist sicherer bzw. vergibt einen höheren Stringing-Score,
+    wird nur der Stringing-Score (plus Beobachtung/Begründung) übernommen.
+    Alle anderen Defekt-Scores bleiben vom Hauptmodell. So werden dessen
+    Stärken (Clean-Erkennung, Spaghetti/Warping/Layer-Shift) nicht durch
+    einen schwächeren Spezialisten verwässert.
+
+    Die Zusatzkosten entstehen nur bei den Eskalations-Frames; der Benchmark
+    weist sie deshalb als Schätzung aus (``trigger_rate * specialist_cost``).
+    """
+    main = await analyze_frame(
+        post_json,
+        api_key=api_key,
+        model=main_model,
+        frame=frame,
+        context=context,
+        plausibility_rules_enabled=plausibility_rules_enabled,
+    )
+
+    if not specialist_model or specialist_model == main_model:
+        return main
+
+    score = main.stringing_score
+    near_threshold = abs(score - stringing_threshold) <= uncertainty_margin
+    # Niedrige Confidence zählt nur, solange der Score nicht bereits klar
+    # oberhalb des Grenzbereichs liegt (ein eindeutiger 90er-Treffer braucht
+    # keinen zweiten Call).
+    low_confidence = (
+        main.confidence < confidence_threshold
+        and score < stringing_threshold + uncertainty_margin
+    )
+    if not (near_threshold or low_confidence):
+        return main
+
+    specialist = await analyze_frame(
+        post_json,
+        api_key=api_key,
+        model=specialist_model,
+        frame=frame,
+        context=context,
+        plausibility_rules_enabled=plausibility_rules_enabled,
+    )
+
+    # Nur Stringing übernehmen, und nur wenn der Spezialist mehr sieht.
+    # Ein niedrigerer Spezialisten-Score darf einen möglichen Treffer des
+    # Hauptmodells nicht herunterziehen (False-Negative-Schutz).
+    if specialist.stringing_score <= main.stringing_score:
+        return main
+
+    return replace(
+        main,
+        stringing_score=specialist.stringing_score,
+        observations=specialist.observations or main.observations,
+        reasoning=(
+            f"[Stringing-Spezialist: {specialist_model}] "
+            f"{specialist.reasoning or main.reasoning}"
+        ),
+        confidence=max(main.confidence, specialist.confidence),
+    )
 
 
 async def analyze_with_critical_ensemble(
