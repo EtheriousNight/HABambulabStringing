@@ -1,18 +1,18 @@
 {
-  "timestamp": "2026-11-03 17:52:25",
-  "concurrency": 8,
+  "timestamp": "2026-12-06 15:46:26",
+  "concurrency": 5,
   "recommended_mode": "single_model",
-  "recommended_model": "mistral-large-4",
+  "recommended_model": "zai-glm-5-3-flash",
   "recommended_specialist_model": null,
   "recommended_specialist_category": null,
   "best_combination": null,
   "recommended_combination": null,
   "recommended_thresholds": {
-    "stringing_threshold": 50,
-    "spaghetti_threshold": 30,
-    "warping_threshold": 60,
-    "layer_shift_threshold": 60,
-    "min_confidence": 0.6,
+    "stringing_threshold": 40,
+    "spaghetti_threshold": 87,
+    "warping_threshold": 75,
+    "layer_shift_threshold": 35,
+    "min_confidence": 0.65,
     "smoothing_alpha": 0.3,
     "stringing_streak": 3
   },
@@ -20,14 +20,14 @@
   "threshold_analysis": {
     "mistral-large-4": {
       "stringing": {
-        "recommended_threshold": 50,
+        "recommended_threshold": 45,
         "strategy": "aggressive",
         "positive_scores": [
-          55,
+          50,
           60,
-          80,
           90,
           90,
+          92,
           92
         ],
         "negative_scores": [
@@ -45,10 +45,10 @@
           0,
           0,
           0,
-          20,
+          30,
           95
         ],
-        "min_positive": 55,
+        "min_positive": 50,
         "max_negative": 95,
         "metrics": {
           "true_positives": 6,
@@ -62,12 +62,12 @@
         },
         "alternatives": {
           "conservative": 90,
-          "balanced": 75,
-          "aggressive": 50
+          "balanced": 72,
+          "aggressive": 45
         }
       },
       "spaghetti": {
-        "recommended_threshold": 30,
+        "recommended_threshold": 85,
         "strategy": "conservative",
         "positive_scores": [
           0,
@@ -93,10 +93,10 @@
           0,
           0,
           0,
-          0
+          80
         ],
         "min_positive": 0,
-        "max_negative": 25,
+        "max_negative": 80,
         "metrics": {
           "true_positives": 3,
           "false_negatives": 1,
@@ -108,16 +108,16 @@
           "f1_score": 85.7
         },
         "alternatives": {
-          "conservative": 30,
-          "balanced": 30,
+          "conservative": 85,
+          "balanced": 40,
           "aggressive": 30
         }
       },
       "warping": {
-        "recommended_threshold": 60,
+        "recommended_threshold": 70,
         "strategy": "aggressive",
         "positive_scores": [
-          65
+          75
         ],
         "negative_scores": [
           0,
@@ -142,7 +142,7 @@
           0,
           0
         ],
-        "min_positive": 65,
+        "min_positive": 75,
         "max_negative": 25,
         "metrics": {
           "true_positives": 1,
@@ -156,15 +156,15 @@
         },
         "alternatives": {
           "conservative": 30,
-          "balanced": 45,
-          "aggressive": 60
+          "balanced": 50,
+          "aggressive": 70
         }
       },
       "layer_shift": {
-        "recommended_threshold": 60,
+        "recommended_threshold": 65,
         "strategy": "aggressive",
         "positive_scores": [
-          65,
+          70,
           80
         ],
         "negative_scores": [
@@ -189,7 +189,7 @@
           0,
           0
         ],
-        "min_positive": 65,
+        "min_positive": 70,
         "max_negative": 25,
         "metrics": {
           "true_positives": 2,
@@ -203,28 +203,28 @@
         },
         "alternatives": {
           "conservative": 30,
-          "balanced": 45,
-          "aggressive": 60
+          "balanced": 47,
+          "aggressive": 65
         }
       },
       "_meta": {
         "recommended_min_confidence": 0.6,
         "recommended_smoothing_alpha": 0.3,
         "recommended_stringing_streak": 3,
-        "avg_confidence_correct": 0.95,
-        "avg_confidence_wrong": 1.0
+        "avg_confidence_correct": 0.97,
+        "avg_confidence_wrong": 0.85
       }
     },
     "zai-glm-5-3-flash": {
       "stringing": {
-        "recommended_threshold": 50,
-        "strategy": "conservative",
+        "recommended_threshold": 40,
+        "strategy": "aggressive",
         "positive_scores": [
-          50,
+          45,
           60,
-          65,
-          85,
-          90,
+          60,
+          80,
+          80,
           92
         ],
         "negative_scores": [
@@ -238,15 +238,15 @@
           0,
           0,
           0,
+          0,
           5,
           5,
-          10,
-          15,
-          20,
-          45
+          5,
+          5,
+          10
         ],
-        "min_positive": 50,
-        "max_negative": 45,
+        "min_positive": 45,
+        "max_negative": 25,
         "metrics": {
           "true_positives": 6,
           "false_negatives": 0,
@@ -258,9 +258,9 @@
           "f1_score": 100.0
         },
         "alternatives": {
-          "conservative": 50,
-          "balanced": 47,
-          "aggressive": 45
+          "conservative": 30,
+          "balanced": 35,
+          "aggressive": 40
         }
       },
       "spaghetti": {
@@ -268,9 +268,9 @@
         "strategy": "aggressive",
         "positive_scores": [
           92,
-          92,
           95,
-          95
+          97,
+          98
         ],
         "negative_scores": [
           0,
@@ -288,7 +288,7 @@
           0,
           0,
           0,
-          5,
+          0,
           5,
           5
         ],
@@ -308,6 +308,203 @@
           "conservative": 30,
           "balanced": 58,
           "aggressive": 87
+        }
+      },
+      "warping": {
+        "recommended_threshold": 75,
+        "strategy": "aggressive",
+        "positive_scores": [
+          80
+        ],
+        "negative_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ],
+        "min_positive": 80,
+        "max_negative": 25,
+        "metrics": {
+          "true_positives": 1,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "true_negatives": 21,
+          "sensitivity": 100.0,
+          "specificity": 100.0,
+          "precision": 100.0,
+          "f1_score": 100.0
+        },
+        "alternatives": {
+          "conservative": 30,
+          "balanced": 52,
+          "aggressive": 75
+        }
+      },
+      "layer_shift": {
+        "recommended_threshold": 35,
+        "strategy": "aggressive",
+        "positive_scores": [
+          40,
+          70
+        ],
+        "negative_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "min_positive": 40,
+        "max_negative": 25,
+        "metrics": {
+          "true_positives": 2,
+          "false_negatives": 0,
+          "false_positives": 0,
+          "true_negatives": 20,
+          "sensitivity": 100.0,
+          "specificity": 100.0,
+          "precision": 100.0,
+          "f1_score": 100.0
+        },
+        "alternatives": {
+          "conservative": 30,
+          "balanced": 32,
+          "aggressive": 35
+        }
+      },
+      "_meta": {
+        "recommended_min_confidence": 0.65,
+        "recommended_smoothing_alpha": 0.3,
+        "recommended_stringing_streak": 3,
+        "avg_confidence_correct": 0.87,
+        "avg_confidence_wrong": 0.6
+      }
+    },
+    "zai-glm-5-4": {
+      "stringing": {
+        "recommended_threshold": 45,
+        "strategy": "aggressive",
+        "positive_scores": [
+          50,
+          70,
+          92,
+          92,
+          95,
+          95
+        ],
+        "negative_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          25,
+          30,
+          95
+        ],
+        "min_positive": 50,
+        "max_negative": 95,
+        "metrics": {
+          "true_positives": 6,
+          "false_negatives": 0,
+          "false_positives": 1,
+          "true_negatives": 15,
+          "sensitivity": 100.0,
+          "specificity": 93.8,
+          "precision": 85.7,
+          "f1_score": 92.3
+        },
+        "alternatives": {
+          "conservative": 90,
+          "balanced": 72,
+          "aggressive": 45
+        }
+      },
+      "spaghetti": {
+        "recommended_threshold": 30,
+        "strategy": "conservative",
+        "positive_scores": [
+          10,
+          90,
+          97,
+          98
+        ],
+        "negative_scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          5,
+          5,
+          5
+        ],
+        "min_positive": 10,
+        "max_negative": 25,
+        "metrics": {
+          "true_positives": 3,
+          "false_negatives": 1,
+          "false_positives": 0,
+          "true_negatives": 18,
+          "sensitivity": 75.0,
+          "specificity": 100.0,
+          "precision": 100.0,
+          "f1_score": 85.7
+        },
+        "alternatives": {
+          "conservative": 30,
+          "balanced": 30,
+          "aggressive": 30
         }
       },
       "warping": {
@@ -336,8 +533,8 @@
           0,
           0,
           0,
-          10,
-          15
+          0,
+          0
         ],
         "min_positive": 90,
         "max_negative": 25,
@@ -358,11 +555,11 @@
         }
       },
       "layer_shift": {
-        "recommended_threshold": 50,
-        "strategy": "aggressive",
+        "recommended_threshold": 30,
+        "strategy": "conservative",
         "positive_scores": [
-          55,
-          60
+          5,
+          70
         ],
         "negative_scores": [
           0,
@@ -386,42 +583,42 @@
           0,
           0
         ],
-        "min_positive": 55,
+        "min_positive": 5,
         "max_negative": 25,
         "metrics": {
-          "true_positives": 2,
-          "false_negatives": 0,
+          "true_positives": 1,
+          "false_negatives": 1,
           "false_positives": 0,
           "true_negatives": 20,
-          "sensitivity": 100.0,
+          "sensitivity": 50.0,
           "specificity": 100.0,
           "precision": 100.0,
-          "f1_score": 100.0
+          "f1_score": 66.7
         },
         "alternatives": {
           "conservative": 30,
-          "balanced": 40,
-          "aggressive": 50
+          "balanced": 30,
+          "aggressive": 30
         }
       },
       "_meta": {
-        "recommended_min_confidence": 0.6,
+        "recommended_min_confidence": 0.9,
         "recommended_smoothing_alpha": 0.3,
         "recommended_stringing_streak": 3,
-        "avg_confidence_correct": 0.84,
-        "avg_confidence_wrong": 0
+        "avg_confidence_correct": 0.91,
+        "avg_confidence_wrong": 0.83
       }
     },
     "deepseek-v4-1-flash-1017": {
       "stringing": {
-        "recommended_threshold": 30,
-        "strategy": "aggressive",
+        "recommended_threshold": 47,
+        "strategy": "balanced",
         "positive_scores": [
-          35,
+          0,
           55,
+          75,
           85,
-          88,
-          92,
+          90,
           95
         ],
         "negative_scores": [
@@ -437,26 +634,26 @@
           0,
           0,
           0,
-          0,
+          8,
           85,
           85,
           95
         ],
-        "min_positive": 35,
+        "min_positive": 0,
         "max_negative": 95,
         "metrics": {
-          "true_positives": 6,
-          "false_negatives": 0,
+          "true_positives": 5,
+          "false_negatives": 1,
           "false_positives": 3,
           "true_negatives": 13,
-          "sensitivity": 100.0,
+          "sensitivity": 83.3,
           "specificity": 81.2,
-          "precision": 66.7,
-          "f1_score": 80.0
+          "precision": 62.5,
+          "f1_score": 71.4
         },
         "alternatives": {
           "conservative": 90,
-          "balanced": 65,
+          "balanced": 47,
           "aggressive": 30
         }
       },
@@ -756,7 +953,7 @@
         "strategy": "conservative",
         "positive_scores": [
           0,
-          85
+          75
         ],
         "negative_scores": [
           0,
@@ -803,160 +1000,160 @@
         "recommended_smoothing_alpha": 0.3,
         "recommended_stringing_streak": 3,
         "avg_confidence_correct": 0.99,
-        "avg_confidence_wrong": 0.99
+        "avg_confidence_wrong": 1.0
       }
     }
   },
   "recommendations": {
     "best_accuracy": {
       "model": "mistral-large-4",
-      "accuracy_pct": 90.5,
-      "accuracy_corrected_pct": 78.4,
-      "value_score": 79.8,
-      "production_score": 74.6,
-      "reliability_score": 77.4,
-      "specialist_score": 85.2,
+      "accuracy_pct": 84.0,
+      "accuracy_corrected_pct": 84.0,
+      "value_score": 75.8,
+      "production_score": 71.8,
+      "reliability_score": 73.6,
+      "specialist_score": 86.7,
       "critical_defect_score": 90.0,
       "critical_bonus": 0.0,
-      "composite_score": 77.2,
-      "avg_latency_ms": 18815.0,
-      "total_cost_usd": 0.0928,
-      "cost_per_scan_cents": 0.422,
-      "accuracy_per_dollar": 974.4,
+      "composite_score": 73.8,
+      "avg_latency_ms": 17788.0,
+      "total_cost_usd": 0.1187,
+      "cost_per_scan_cents": 0.54,
+      "accuracy_per_dollar": 707.7,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 100.0,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       },
       "category_accuracy_corrected": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 66.7,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       }
     },
     "best_accuracy_corrected": {
       "model": "mistral-large-4",
-      "accuracy_pct": 90.5,
-      "accuracy_corrected_pct": 78.4,
-      "value_score": 79.8,
-      "production_score": 74.6,
-      "reliability_score": 77.4,
-      "specialist_score": 85.2,
+      "accuracy_pct": 84.0,
+      "accuracy_corrected_pct": 84.0,
+      "value_score": 75.8,
+      "production_score": 71.8,
+      "reliability_score": 73.6,
+      "specialist_score": 86.7,
       "critical_defect_score": 90.0,
       "critical_bonus": 0.0,
-      "composite_score": 77.2,
-      "avg_latency_ms": 18815.0,
-      "total_cost_usd": 0.0928,
-      "cost_per_scan_cents": 0.422,
-      "accuracy_per_dollar": 974.4,
+      "composite_score": 73.8,
+      "avg_latency_ms": 17788.0,
+      "total_cost_usd": 0.1187,
+      "cost_per_scan_cents": 0.54,
+      "accuracy_per_dollar": 707.7,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 100.0,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       },
       "category_accuracy_corrected": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 66.7,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       }
     },
     "best_reliability": {
-      "model": "mistral-large-4",
-      "accuracy_pct": 90.5,
-      "accuracy_corrected_pct": 78.4,
-      "value_score": 79.8,
-      "production_score": 74.6,
-      "reliability_score": 77.4,
-      "specialist_score": 85.2,
+      "model": "zai-glm-5-3-flash",
+      "accuracy_pct": 83.4,
+      "accuracy_corrected_pct": 67.0,
+      "value_score": 82.5,
+      "production_score": 82.8,
+      "reliability_score": 76.3,
+      "specialist_score": 85.8,
       "critical_defect_score": 90.0,
       "critical_bonus": 0.0,
-      "composite_score": 77.2,
-      "avg_latency_ms": 18815.0,
-      "total_cost_usd": 0.0928,
-      "cost_per_scan_cents": 0.422,
-      "accuracy_per_dollar": 974.4,
+      "composite_score": 82.7,
+      "avg_latency_ms": 8510.0,
+      "total_cost_usd": 0.0201,
+      "cost_per_scan_cents": 0.091,
+      "accuracy_per_dollar": 4159.8,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 100.0,
-        "spaghetti": 75.0,
-        "clean": 100.0,
-        "warping": 100.0,
-        "layer_shift": 100.0
-      },
-      "category_accuracy_corrected": {
-        "stringing": 100.0,
-        "spaghetti": 75.0,
-        "clean": 66.7,
-        "warping": 100.0,
-        "layer_shift": 100.0
-      }
-    },
-    "best_value": {
-      "model": "mistral-large-4",
-      "accuracy_pct": 90.5,
-      "accuracy_corrected_pct": 78.4,
-      "value_score": 79.8,
-      "production_score": 74.6,
-      "reliability_score": 77.4,
-      "specialist_score": 85.2,
-      "critical_defect_score": 90.0,
-      "critical_bonus": 0.0,
-      "composite_score": 77.2,
-      "avg_latency_ms": 18815.0,
-      "total_cost_usd": 0.0928,
-      "cost_per_scan_cents": 0.422,
-      "accuracy_per_dollar": 974.4,
-      "total_scans": 22,
-      "category_accuracy": {
-        "stringing": 100.0,
-        "spaghetti": 75.0,
-        "clean": 100.0,
-        "warping": 100.0,
-        "layer_shift": 100.0
-      },
-      "category_accuracy_corrected": {
-        "stringing": 100.0,
-        "spaghetti": 75.0,
-        "clean": 66.7,
-        "warping": 100.0,
-        "layer_shift": 100.0
-      }
-    },
-    "best_production": {
-      "model": "deepseek-v4-1-flash-1017",
-      "accuracy_pct": 68.3,
-      "accuracy_corrected_pct": 65.8,
-      "value_score": 76.4,
-      "production_score": 82.0,
-      "reliability_score": 67.4,
-      "specialist_score": 77.1,
-      "critical_defect_score": 80.0,
-      "critical_bonus": 0.0,
-      "composite_score": 79.2,
-      "avg_latency_ms": 1770.0,
-      "total_cost_usd": 0.0191,
-      "cost_per_scan_cents": 0.087,
-      "accuracy_per_dollar": 3582.7,
-      "total_scans": 22,
-      "category_accuracy": {
-        "stringing": 83.3,
-        "spaghetti": 25.0,
+        "spaghetti": 100.0,
         "clean": 100.0,
         "warping": 100.0,
         "layer_shift": 50.0
       },
       "category_accuracy_corrected": {
-        "stringing": 83.3,
+        "stringing": 100.0,
+        "spaghetti": 75.0,
+        "clean": 66.7,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      }
+    },
+    "best_value": {
+      "model": "zai-glm-5-3-flash",
+      "accuracy_pct": 83.4,
+      "accuracy_corrected_pct": 67.0,
+      "value_score": 82.5,
+      "production_score": 82.8,
+      "reliability_score": 76.3,
+      "specialist_score": 85.8,
+      "critical_defect_score": 90.0,
+      "critical_bonus": 0.0,
+      "composite_score": 82.7,
+      "avg_latency_ms": 8510.0,
+      "total_cost_usd": 0.0201,
+      "cost_per_scan_cents": 0.091,
+      "accuracy_per_dollar": 4159.8,
+      "total_scans": 22,
+      "category_accuracy": {
+        "stringing": 100.0,
+        "spaghetti": 100.0,
+        "clean": 100.0,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "category_accuracy_corrected": {
+        "stringing": 100.0,
+        "spaghetti": 75.0,
+        "clean": 66.7,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      }
+    },
+    "best_production": {
+      "model": "zai-glm-5-3-flash",
+      "accuracy_pct": 83.4,
+      "accuracy_corrected_pct": 67.0,
+      "value_score": 82.5,
+      "production_score": 82.8,
+      "reliability_score": 76.3,
+      "specialist_score": 85.8,
+      "critical_defect_score": 90.0,
+      "critical_bonus": 0.0,
+      "composite_score": 82.7,
+      "avg_latency_ms": 8510.0,
+      "total_cost_usd": 0.0201,
+      "cost_per_scan_cents": 0.091,
+      "accuracy_per_dollar": 4159.8,
+      "total_scans": 22,
+      "category_accuracy": {
+        "stringing": 100.0,
+        "spaghetti": 100.0,
+        "clean": 100.0,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "category_accuracy_corrected": {
+        "stringing": 100.0,
         "spaghetti": 75.0,
         "clean": 66.7,
         "warping": 100.0,
@@ -966,46 +1163,46 @@
     "best_combination": null,
     "best_speed": {
       "model": "deepseek-v4-1-flash-1017",
-      "avg_latency_ms": 1770.0
+      "avg_latency_ms": 2642.0
     },
     "cheapest": {
       "model": "mistral-small-latest",
-      "total_cost_usd": 0.0105,
+      "total_cost_usd": 0.0106,
       "cost_per_scan_cents": 0.048
     },
     "best_accuracy_per_dollar": {
       "model": "mistral-small-latest",
-      "accuracy_per_dollar": 6015.3
+      "accuracy_per_dollar": 5944.1
     }
   },
   "models": [
     {
       "model": "mistral-large-4",
-      "accuracy_pct": 90.5,
-      "accuracy_corrected_pct": 78.4,
-      "value_score": 79.8,
-      "production_score": 74.6,
-      "reliability_score": 77.4,
-      "specialist_score": 85.2,
+      "accuracy_pct": 84.0,
+      "accuracy_corrected_pct": 84.0,
+      "value_score": 75.8,
+      "production_score": 71.8,
+      "reliability_score": 73.6,
+      "specialist_score": 86.7,
       "critical_defect_score": 90.0,
       "critical_bonus": 0.0,
-      "composite_score": 77.2,
-      "avg_latency_ms": 18815.0,
-      "total_cost_usd": 0.0928,
-      "cost_per_scan_cents": 0.422,
-      "accuracy_per_dollar": 974.4,
+      "composite_score": 73.8,
+      "avg_latency_ms": 17788.0,
+      "total_cost_usd": 0.1187,
+      "cost_per_scan_cents": 0.54,
+      "accuracy_per_dollar": 707.7,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 100.0,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       },
       "category_accuracy_corrected": {
         "stringing": 100.0,
         "spaghetti": 75.0,
-        "clean": 66.7,
+        "clean": 77.8,
         "warping": 100.0,
         "layer_shift": 100.0
       },
@@ -1013,29 +1210,29 @@
         {
           "image_file": "stringing_1.jpg",
           "category": "stringing",
-          "latency_ms": 22596.0,
+          "latency_ms": 22988.0,
           "input_tokens": 2042,
-          "output_tokens": 2023,
-          "est_cost_usd": 0.004262,
+          "output_tokens": 1821,
+          "est_cost_usd": 0.005254,
           "scores": {
-            "stringing_score": 55,
+            "stringing_score": 50,
             "spaghetti_score": 0,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere grüne und rote Kalibrierungstürme haften fest auf ihren quadratischen Basen. Zwischen den einzelnen Spitzen der Türme sind feine bis mittlere Fäden erkennbar, besonders bei den höheren Temperaturen (215, 200).",
+          "observations": "Retraction-Test-Türme bei verschiedenen Temperaturen (185-215°C) zeigen unterschiedlich stark ausgeprägte Spinnweben zwischen den Kegeln, besonders bei 215°C und 200°C. Keine Ablösung der Basen oder Warping erkennbar.",
           "confidence": 0.95,
-          "reasoning": "Alle Temperatur-Türme stehen fest auf dem Druckbett, zwischen den konischen Spitzen sind deutliche feine Filamentfäden/Spinnweben sichtbar → Stringing",
+          "reasoning": "Alle Türme haften fest am Bett, zwischen den Spitzen sind deutliche feine Filamentfäden sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "stringing_2.jpg",
           "category": "stringing",
-          "latency_ms": 18335.0,
+          "latency_ms": 16206.0,
           "input_tokens": 1826,
-          "output_tokens": 1685,
-          "est_cost_usd": 0.003637,
+          "output_tokens": 1429,
+          "est_cost_usd": 0.004279,
           "scores": {
             "stringing_score": 92,
             "spaghetti_score": 0,
@@ -1051,10 +1248,10 @@
         {
           "image_file": "stringing_3.png",
           "category": "stringing",
-          "latency_ms": 15205.0,
+          "latency_ms": 33835.0,
           "input_tokens": 2590,
-          "output_tokens": 1459,
-          "est_cost_usd": 0.003856,
+          "output_tokens": 2169,
+          "est_cost_usd": 0.006368,
           "scores": {
             "stringing_score": 60,
             "spaghetti_score": 0,
@@ -1062,18 +1259,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei zylindrische Türme haften fest auf der Grundplatte. An den Seiten der Türme sind feine Filamentfäden/Spinnweben erkennbar, insbesondere ein deutlicher Faden am rechten Turm.",
-          "confidence": 0.9,
-          "reasoning": "Teil steht fest auf dem Bett, deutliche Filamentfäden an den Türmen (besonders rechts hängend) sichtbar → Stringing",
+          "observations": "Zwei Zylinder haften fest auf der Grundplatte. Auf beiden Türmen sind deutliche Stringing-Fäden zu erkennen, zusätzlich ein einzelner hängender Faden rechts.",
+          "confidence": 0.95,
+          "reasoning": "Teil steht fest auf dem Bett, deutliche Filamentfäden auf den Türmen und ein hängender Faden sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "stringing_4.jpg",
           "category": "stringing",
-          "latency_ms": 20014.0,
+          "latency_ms": 17191.0,
           "input_tokens": 2042,
-          "output_tokens": 1193,
-          "est_cost_usd": 0.0031,
+          "output_tokens": 1329,
+          "est_cost_usd": 0.00422,
           "scores": {
             "stringing_score": 90,
             "spaghetti_score": 0,
@@ -1081,37 +1278,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Drei konische Türme auf lila Grundplatte. Zwischen den beiden hinteren Türmen extrem dichtes Spinnweben aus feinen Filamentfäden. Keine Ablösung, kein Warping, keine Schichtverschiebung erkennbar.",
-          "confidence": 0.95,
-          "reasoning": "Teil steht fest auf dem Bett (runde Grundplatte haftet), aber zwischen den Türmen dichtes, chaotisches Fadennetz sichtbar → extremes Stringing, definitiv kein Spaghetti",
+          "observations": "Drei konische Türme auf runder Grundplatte stehen intakt und haften fest am Druckbett. Der gesamte Zwischenraum zwischen den beiden hinteren Türmen ist mit einem dichten Netz aus feinen, weißen Filamentfäden überzogen.",
+          "confidence": 0.98,
+          "reasoning": "Teil steht fest auf dem Bett (runde Grundplatte haftet), aber zwischen den hinteren Türmen ist ein extrem dichtes, chaotisches Fadennetz sichtbar → hohes Stringing, definitiv kein Spaghetti",
           "error": null
         },
         {
           "image_file": "stringing_5.jpg",
           "category": "stringing",
-          "latency_ms": 24690.0,
+          "latency_ms": 17304.0,
           "input_tokens": 2042,
-          "output_tokens": 2178,
-          "est_cost_usd": 0.004479,
-          "scores": {
-            "stringing_score": 80,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Schwarzes rundes Objekt mit Fensteröffnungen zeigt starke Spinnweben-Bildung im Inneren. Das Teil haftet fest am grünen Druckbett und ist nicht abgelöst.",
-          "confidence": 0.95,
-          "reasoning": "Teil steht fest auf dem Bett, aber dichtes Filament-Stringing in den inneren Öffnungen sichtbar → Stringing",
-          "error": null
-        },
-        {
-          "image_file": "stringing_6.jpg",
-          "category": "stringing",
-          "latency_ms": 23557.0,
-          "input_tokens": 1868,
-          "output_tokens": 2108,
-          "est_cost_usd": 0.004259,
+          "output_tokens": 1894,
+          "est_cost_usd": 0.005407,
           "scores": {
             "stringing_score": 90,
             "spaghetti_score": 0,
@@ -1119,18 +1297,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei konische Strukturen mit massivem Stringing (weiße Filamentfäden) im gesamten Zwischenraum und an den Seiten. Keine Ablösung vom Bett, keine Warping, keine horizontalen Stufen (Layer Shift) erkennbar.",
+          "observations": "Schwarzes kugelförmiges Teil mit massivem Stringing zwischen den Streben; haftet fest am grünen Druckbett.",
           "confidence": 0.95,
-          "reasoning": "Beide Türme stehen fest auf dem Bett, aber extrem dichtes, chaotisches Fadennetz zwischen ihnen sichtbar → extremes Stringing, definitiv kein Spaghetti",
+          "reasoning": "Teil steht fest auf dem Bett, aber extrem dichtes Netz aus feinen Filamentfäden zwischen den Strukturen sichtbar → schweres Stringing",
+          "error": null
+        },
+        {
+          "image_file": "stringing_6.jpg",
+          "category": "stringing",
+          "latency_ms": 14743.0,
+          "input_tokens": 1868,
+          "output_tokens": 1839,
+          "est_cost_usd": 0.005169,
+          "scores": {
+            "stringing_score": 92,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei spitze, konische Strukturen haften fest am Druckbett. Zwischen den Spitzen und entlang der Außenseiten sind zahlreiche feine, weiße Fäden/Spinnweben sichtbar. Keine Ablösung vom Bett, keine abhebenden Ränder, keine stufenartigen Schichtverschiebungen.",
+          "confidence": 0.95,
+          "reasoning": "Beide konischen Türme stehen fest auf dem Bett, aber der gesamte Zwischenraum ist mit einem dichten, chaotischen Netz aus feinen Filamentfäden überzogen → extremes Stringing, definitiv kein Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_1.jpg",
           "category": "spaghetti",
-          "latency_ms": 10897.0,
+          "latency_ms": 15605.0,
           "input_tokens": 2588,
-          "output_tokens": 1324,
-          "est_cost_usd": 0.003665,
+          "output_tokens": 1498,
+          "est_cost_usd": 0.004957,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 95,
@@ -1138,18 +1335,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Dichtes, chaotisches Filamentnest bedeckt die Druckplatte. Keine erkennbaren intakten Strukturen, kompletter Druckfehlschlag.",
+          "observations": "Auf der Druckplatte liegt ein chaotisches Nest aus verheddertem Filament. Keine intakte stehende Struktur erkennbar, deutliche Ablösung vom Bett.",
           "confidence": 1.0,
-          "reasoning": "Komplettes Materialnest/Klumpen auf dem Bett, Teil nicht intakt und abgelöst → Spaghetti",
+          "reasoning": "Komplettes Materialnest/Klumpen auf dem Bett sichtbar, Teile haben sich abgelöst → Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_2.jpg",
           "category": "spaghetti",
-          "latency_ms": 26893.0,
+          "latency_ms": 13574.0,
           "input_tokens": 2788,
-          "output_tokens": 1140,
-          "est_cost_usd": 0.003548,
+          "output_tokens": 1489,
+          "est_cost_usd": 0.005078,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 98,
@@ -1157,37 +1354,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Das gelbe Filament hat sich zu einem chaotischen, dichten Nest verheddert, keine erkennbare Druckstruktur oder stehendes Teil vorhanden. Ein einzelner Faden hängt noch vom Druckkopf herab.",
+          "observations": "Das gelbe Filament hat sich zu einem dichten, chaotischen Nest verheddert, keine erkennbare Bauteilstruktur vorhanden. Ein einzelner Faden hängt noch vom Druckkopf herab.",
           "confidence": 1.0,
-          "reasoning": "Kein stehendes Teil erkennbar, komplettes Materialnest aus verheddertem gelbem Filament auf dem Bett → echter Spaghetti-Fall (Schritt 1: NEIN)",
+          "reasoning": "Schritt 1: Kein stehendes Teil erkennbar, sondern komplettes Materialnest/Klumpen auf dem Bett → Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_3.jpg",
           "category": "clean",
-          "latency_ms": 22624.0,
+          "latency_ms": 35504.0,
           "input_tokens": 1740,
-          "output_tokens": 2275,
-          "est_cost_usd": 0.004403,
+          "output_tokens": 3798,
+          "est_cost_usd": 0.009194,
           "scores": {
             "stringing_score": 0,
-            "spaghetti_score": 0,
+            "spaghetti_score": 80,
             "warping_score": 0,
             "layer_shift_score": 0,
-            "bed_adhesion_failure": false
+            "bed_adhesion_failure": true
           },
-          "observations": "Dunkles Kammerbild zeigt leeres, texturiertes Druckbett ohne sichtbares Druckteil, Fäden oder Ablösungen. Druckkopf befindet sich oben im Bild.",
-          "confidence": 0.8,
-          "reasoning": "Druckbett leer, kein stehendes Teil oder Filamentklumpen sichtbar → keine Defekte erkennbar",
+          "observations": "Das Druckbett ist dunkel und weitgehend leer. Links im Bild ist ein kleiner, heller Filamentklumpen zu erkennen, der vom Bett gelöst zu sein scheint.",
+          "confidence": 0.6,
+          "reasoning": "Kein stehendes Teil auf dem Bett erkennbar, kleiner Materialklumpen links sichtbar → Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_4.jpg",
           "category": "spaghetti",
-          "latency_ms": 14744.0,
+          "latency_ms": 19094.0,
           "input_tokens": 3708,
-          "output_tokens": 1569,
-          "est_cost_usd": 0.004792,
+          "output_tokens": 1939,
+          "est_cost_usd": 0.006667,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -1195,18 +1392,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zylindrisches Teil haftet fest am Druckbett. Der gesamte Bereich um das Teil herum sowie große Teile der Druckplatte sind mit einem dichten, chaotischen Netz aus feinen schwarzen Filamentfäden überzogen, die teilweise über die Bettkante hängen.",
+          "observations": "Zylindrisches Teil haftet fest am Druckbett, ist jedoch von einem dichten, chaotischen Netz aus Filamentfäden umgeben, die auch auf der Platte liegen und über den Rand hängen.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, aber extrem dichtes Filamentnetz überall um das Teil und auf der Platte sichtbar → extremes Stringing, kein Spaghetti",
+          "reasoning": "Teil steht fest auf dem Bett, extrem dichte Filamentfäden zwischen und um die Struktur sichtbar → extremes Stringing (kein Spaghetti)",
           "error": null
         },
         {
           "image_file": "spaghetti_5.jpg",
           "category": "spaghetti",
-          "latency_ms": 19819.0,
+          "latency_ms": 23479.0,
           "input_tokens": 3388,
-          "output_tokens": 2423,
-          "est_cost_usd": 0.005764,
+          "output_tokens": 2102,
+          "est_cost_usd": 0.006786,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 95,
@@ -1214,18 +1411,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Links ein chaotisches blaues Filament-Nest (Spaghetti), mittig ein fehlgeschlagener Druck auf ovaler Grundplatte. Rechts steht ein intaktes Benchy ohne sichtbare Defekte.",
+          "observations": "Links ein großes blaues Filament-Nest (Spaghetti), das vom Bett abgelöst ist; rechts ein intaktes Benchy. Das Nest zeigt komplettes Druckversagen.",
           "confidence": 1.0,
-          "reasoning": "Komplettes Materialnest/Klumpen links im Bild sichtbar → Spaghetti, Teil hat sich vom Bett gelöst, Sprung zu Schritt 5",
+          "reasoning": "Schritt 1 NEIN: Sichtbares chaotisches Materialnest/Klumpen links im Bild ist vollständig vom Druckbett gelöst → Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_6.jpg",
           "category": "clean",
-          "latency_ms": 17498.0,
+          "latency_ms": 13319.0,
           "input_tokens": 2701,
-          "output_tokens": 1891,
-          "est_cost_usd": 0.004538,
+          "output_tokens": 1365,
+          "est_cost_usd": 0.004757,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1233,37 +1430,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Weiße Figur haftet fest auf der Grundplatte, alle Strukturen (Haare, Kleidung, Arme) sind intakt und frei von Spinnweben oder Ablösungen.",
-          "confidence": 0.9,
-          "reasoning": "Teil steht fest auf dem runden Sockel, keine feinen Fäden zwischen Haarsträngen oder Gliedmaßen, keine abhebenden Ränder oder Schichtstufen erkennbar → sauberer Druck",
+          "observations": "Die Figur haftet fest auf der runden Grundplatte. Schichtlinien sind gleichmäßig und ohne horizontalen Versatz. Keine Warping an den Rändern erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "Teil steht fest auf dem Bett, keine sichtbaren Fäden zwischen Strukturen, keine Ablösung oder Stufen → sauberer Druck",
           "error": null
         },
         {
           "image_file": "warping_1.webp",
           "category": "warping",
-          "latency_ms": 21656.0,
+          "latency_ms": 16702.0,
           "input_tokens": 2590,
-          "output_tokens": 2576,
-          "est_cost_usd": 0.005419,
+          "output_tokens": 1773,
+          "est_cost_usd": 0.005536,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
-            "warping_score": 65,
+            "warping_score": 75,
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Deutliches Curling an den Ecken und Kanten sichtbar (rote Grundschicht wellenförmig vom Untergrund abgehoben), keine Stringing-Fäden oder Schichtversätze erkennbar.",
+          "observations": "Deutliches Aufbiegen der Ecken (Curling), rote Grundschicht an den abgehobenen Rändern sichtbar. Keine Fäden oder Schichtversätze erkennbar.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, aber Ecken und Ränder heben sich deutlich ab → Warping/Curling",
+          "reasoning": "Teil steht fest auf dem Bett, aber Ecken und Kanten heben sich deutlich ab → Warping/Curling",
           "error": null
         },
         {
           "image_file": "warping_2.jpg",
           "category": "clean",
-          "latency_ms": 20808.0,
+          "latency_ms": 13492.0,
           "input_tokens": 2578,
-          "output_tokens": 1300,
-          "est_cost_usd": 0.003625,
+          "output_tokens": 998,
+          "est_cost_usd": 0.0039,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1271,18 +1468,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das dreieckige Objekt mit geometrischem Muster haftet fest auf der Druckplatte. Alle Kanten liegen flach auf, die Oberfläche ist sauber ohne Stringing oder Warping.",
-          "confidence": 0.95,
-          "reasoning": "Teil steht fest auf dem Bett, keine Fäden zwischen Strukturen, keine abhebenden Ränder und keine Schichtverschiebungen sichtbar → makelloser Druck",
+          "observations": "Das goldene dreieckige Objekt mit geometrischem Muster liegt sauber und flach auf der Druckplatte. Keine Stringing-Fäden, kein Warping an den Rändern und keine Schichtverschiebung erkennbar.",
+          "confidence": 1.0,
+          "reasoning": "Teil haftet fest am Bett, keine Fäden, Ablösungen oder Stufen sichtbar → makelloser Druck",
           "error": null
         },
         {
           "image_file": "layer_shift_1.jpg",
           "category": "clean",
-          "latency_ms": 14541.0,
+          "latency_ms": 15761.0,
           "input_tokens": 1868,
-          "output_tokens": 1634,
-          "est_cost_usd": 0.003595,
+          "output_tokens": 1607,
+          "est_cost_usd": 0.004682,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1290,37 +1487,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Sauber gedruckte Bulldog-Figur mit gleichmäßigen horizontalen Schichtlinien. Das Modell haftet fest am Druckbett und weist keine erkennbaren Druckfehler wie Stringing, Warping oder Layer Shift auf.",
+          "observations": "Die lila Hundefigur haftet fest am Druckbett, alle Pfoten stehen stabil. Die Schichtlinien sind gleichmäßig und horizontal ohne Versatz. Zwischen den Beinen und am Körper sind keine Spinnweben oder Fäden erkennbar.",
           "confidence": 0.95,
-          "reasoning": "Teil steht fest auf dem Bett, keine feinen Fäden zwischen Strukturen, keine abhebenden Ränder, keine stufenartigen Schichtverschiebungen sichtbar",
+          "reasoning": "Teil steht fest auf dem Bett, keine sichtbaren Fäden zwischen Strukturen, keine Ablösung der Ränder, keine Schichtverschiebung → makelloser Druck",
           "error": null
         },
         {
           "image_file": "layer_shift_2.png",
           "category": "layer_shift",
-          "latency_ms": 32141.0,
+          "latency_ms": 13921.0,
           "input_tokens": 2590,
-          "output_tokens": 3900,
-          "est_cost_usd": 0.007273,
+          "output_tokens": 1544,
+          "est_cost_usd": 0.005055,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
             "warping_score": 0,
-            "layer_shift_score": 65,
+            "layer_shift_score": 70,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei rosa Figuren und weiße Blöcke haften fest am Druckbett ohne Ablösung. An den oberen Bereichen der rosa Figuren (rote Kreise) sind klare horizontale Verschiebungen der Schichten erkennbar, die als stufenartige Struktur erscheinen.",
-          "confidence": 0.85,
-          "reasoning": "Alle Teile stehen fest auf dem Bett, aber an den rosa Figuren sind deutliche horizontale Stufen/Verschiebungen der Druckschichten (Layer Shift) in den markierten Bereichen sichtbar",
+          "observations": "Die rosa Figuren weisen ausgeprägte Layer Shifts auf - die horizontalen Schichten sind seitlich gegeneinander versetzt und erzeugen eine stufenartige Struktur. Die Teile haften fest am Druckbett.",
+          "confidence": 0.95,
+          "reasoning": "Schritt 4: Teile stehen fest auf dem Bett (keine Ablösung, keine Fäden), aber deutliche horizontale Stufen/Terrassen an den rosa Figuren sichtbar → Layer Shift",
           "error": null
         },
         {
           "image_file": "layer_shift_3.jpg",
           "category": "layer_shift",
-          "latency_ms": 13414.0,
+          "latency_ms": 19415.0,
           "input_tokens": 2222,
-          "output_tokens": 1408,
-          "est_cost_usd": 0.003527,
+          "output_tokens": 2447,
+          "est_cost_usd": 0.006694,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1328,18 +1525,18 @@
             "layer_shift_score": 80,
             "bed_adhesion_failure": false
           },
-          "observations": "Klare stufenartige Verschiebung der Schichten auf der gekrümmten Oberfläche erkennbar, keine Fäden oder Bettablösung sichtbar.",
+          "observations": "Deutliche Terrassenbildung durch stark versetzte Schichten, besonders auf der rechten Bildhälfte erkennbar. Keine Filamentfäden, Spaghetti oder Ablösung vom Bett sichtbar.",
           "confidence": 0.9,
-          "reasoning": "Teil steht fest, aber deutliche horizontale Stufen/Terrassen durch versetzte Druckschichten sichtbar → Layer Shift",
+          "reasoning": "Teil steht fest, aber extreme stufenartige horizontale Verschiebung der Druckschichten (Terrassen) sichtbar → Layer Shift",
           "error": null
         },
         {
           "image_file": "layer_shift_4.jpg",
           "category": "clean",
-          "latency_ms": 16057.0,
+          "latency_ms": 16137.0,
           "input_tokens": 2179,
-          "output_tokens": 1704,
-          "est_cost_usd": 0.003911,
+          "output_tokens": 1961,
+          "est_cost_usd": 0.005643,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1347,18 +1544,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Lila Benchy steht aufrecht und vollständig auf dem Druckbett. Die Schichtlinien am Rumpf sind gleichmäßig und nicht versetzt. Zwischen Kabine und Rumpf sowie an den Öffnungen sind keine Filamentfäden (Stringing) sichtbar.",
+          "observations": "Lila Benchy steht aufrecht und intakt auf dem Bett. Die Schichtlinien sind gleichmäßig und nicht versetzt, keine Spinnweben zwischen Kabine und Rumpf erkennbar.",
           "confidence": 0.95,
-          "reasoning": "Teil steht fest und intakt auf dem Bett, keine Fäden zwischen Strukturen, keine abhebenden Ränder, keine horizontalen Stufen → sauberer Druck ohne Defekte",
+          "reasoning": "Teil steht fest auf dem Bett, keine feinen Fäden zwischen Strukturen, keine abhebenden Ränder, keine horizontalen Schichtversätze sichtbar → sauberer Druck",
           "error": null
         },
         {
           "image_file": "clean_1.jpg",
           "category": "clean",
-          "latency_ms": 10024.0,
+          "latency_ms": 10998.0,
           "input_tokens": 2426,
-          "output_tokens": 1164,
-          "est_cost_usd": 0.003328,
+          "output_tokens": 968,
+          "est_cost_usd": 0.003731,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1366,18 +1563,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "21 gelbe 3D-Benchy-Boote in drei Reihen angeordnet, alle haften fest am Druckbett. Oberflächen gleichmäßig und sauber ohne sichtbare Stringing-Fäden, Warping oder Layer-Shifts.",
+          "observations": "Sauberer Druck mit 21 gelben 3D-Benchy-Booten in geordneter 3x7-Anordnung. Gleichmäßige Schichtlinien, makellose Oberflächen und feste Haftung auf dem Druckbett.",
           "confidence": 1.0,
-          "reasoning": "Alle 21 Benchy-Boote stehen fest auf dem Bett, keine Fäden zwischen den Strukturen, keine abhebenden Ränder, keine Stufen → makelloser Druck",
+          "reasoning": "Alle 21 Benchy-Boote stehen fest auf dem Bett, keine Fäden zwischen den Strukturen, keine abhebenden Ränder und keine Schichtverschiebungen erkennbar",
           "error": null
         },
         {
           "image_file": "clean_2.webp",
           "category": "clean",
-          "latency_ms": 8367.0,
+          "latency_ms": 10903.0,
           "input_tokens": 3113,
-          "output_tokens": 1061,
-          "est_cost_usd": 0.003664,
+          "output_tokens": 1304,
+          "est_cost_usd": 0.004917,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1385,37 +1582,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere 3D-Benchy-Boote in verschiedenen Farben (blau, weiß, orange, schwarz) stehen ordentlich im Kreis auf dem Druckbett. Die Schichtlinien sind gleichmäßig und sauber, keine Defekte erkennbar.",
+          "observations": "Mehrere 3D-Benchy-Boote in verschiedenen Farben (blau, weiß, orange, schwarz) stehen ordentlich im Kreis auf dem Druckbett. Gleichmäßige, saubere Schichtlinien ohne sichtbare Defekte.",
           "confidence": 1.0,
-          "reasoning": "Alle Benchy-Boote stehen fest auf dem Bett, keine Fäden zwischen den Strukturen, keine abhebenden Ränder und keine Schichtverschiebungen sichtbar → makelloser Druck",
+          "reasoning": "Alle Benchy-Boote stehen fest auf dem Bett, keine Fäden zwischen den Strukturen, keine abhebenden Ränder, keine Stufen in den Schichten → makelloser Druck",
           "error": null
         },
         {
           "image_file": "clean_3.jpg",
           "category": "clean",
-          "latency_ms": 16086.0,
+          "latency_ms": 20963.0,
           "input_tokens": 2627,
-          "output_tokens": 1777,
-          "est_cost_usd": 0.004327,
+          "output_tokens": 2076,
+          "est_cost_usd": 0.006199,
           "scores": {
-            "stringing_score": 20,
+            "stringing_score": 30,
             "spaghetti_score": 0,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Benchy, Würfel und Figur haften fest am Druckbett. Am linken Rumpf des Benchys sind feine Fäden erkennbar, keine Ablösung, Warping oder Schichtversatz.",
-          "confidence": 0.9,
-          "reasoning": "Alle drei Teile stehen fest auf dem Bett; am Benchy-Rumpf sind feine Filamentfäden sichtbar → minimales Stringing",
+          "observations": "Benchy, Würfel und Figur haften fest am Druckbett. Am Benchy sind feine Filamentfäden zwischen den Kabinenwänden erkennbar, keine Ablösung, kein Warping oder Layer Shift.",
+          "confidence": 0.95,
+          "reasoning": "Alle drei Teile stehen fest auf dem Bett; am Benchy sind feine Fäden in der Kabine sichtbar → leichtes Stringing",
           "error": null
         },
         {
           "image_file": "clean_4.jpg",
           "category": "clean",
-          "latency_ms": 23963.0,
+          "latency_ms": 10207.0,
           "input_tokens": 3196,
-          "output_tokens": 1158,
-          "est_cost_usd": 0.003858,
+          "output_tokens": 937,
+          "est_cost_usd": 0.004205,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -1423,489 +1620,38 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Rotes 3D-Benchy steht fest auf der strukturierten Druckplatte. Gleichmäßige, saubere Schichtlinien ohne erkennbare Defekte an Rumpf, Kabine oder Schornstein.",
+          "observations": "Sauber gedrucktes rotes 3D-Benchy mit gleichmäßigen horizontalen Schichtlinien, intakter Kabine und Schornstein ohne sichtbare Defekte.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, keine Fäden zwischen Strukturen, keine abhebenden Ränder, keine stufenartigen Schichtverschiebungen sichtbar → sauberer Druck",
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden zwischen Strukturen, keine abhebenden Ränder, keine Schichtstufen sichtbar → makelloser Druck",
           "error": null
         }
       ]
     },
     {
       "model": "zai-glm-5-3-flash",
-      "accuracy_pct": 83.9,
-      "accuracy_corrected_pct": 71.8,
-      "value_score": 76.8,
-      "production_score": 73.9,
-      "reliability_score": 74.3,
-      "specialist_score": 87.2,
+      "accuracy_pct": 83.4,
+      "accuracy_corrected_pct": 67.0,
+      "value_score": 82.5,
+      "production_score": 82.8,
+      "reliability_score": 76.3,
+      "specialist_score": 85.8,
       "critical_defect_score": 90.0,
       "critical_bonus": 0.0,
-      "composite_score": 75.3,
-      "avg_latency_ms": 17611.0,
-      "total_cost_usd": 0.0204,
-      "cost_per_scan_cents": 0.093,
-      "accuracy_per_dollar": 4110.7,
+      "composite_score": 82.7,
+      "avg_latency_ms": 8510.0,
+      "total_cost_usd": 0.0201,
+      "cost_per_scan_cents": 0.091,
+      "accuracy_per_dollar": 4159.8,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 100.0,
         "spaghetti": 100.0,
         "clean": 100.0,
         "warping": 100.0,
-        "layer_shift": 100.0
-      },
-      "category_accuracy_corrected": {
-        "stringing": 100.0,
-        "spaghetti": 75.0,
-        "clean": 77.8,
-        "warping": 100.0,
-        "layer_shift": 100.0
-      },
-      "results": [
-        {
-          "image_file": "stringing_1.jpg",
-          "category": "stringing",
-          "latency_ms": 9251.0,
-          "input_tokens": 2108,
-          "output_tokens": 734,
-          "est_cost_usd": 0.000683,
-          "scores": {
-            "stringing_score": 50,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Mehrere konische Kalibrier-Türme (185-215°C) stehen stabil auf ihren Grundplatten. Zwischen den Kegelspitzen sind feine, spinnwebartige Filamentfäden erkennbar, besonders an den Türmen 215, 210 und 190.",
-          "confidence": 0.85,
-          "reasoning": "Alle Temperatur-Türme stehen fest und intakt auf ihren Basen, zwischen den Kegelspitzen sind auf mehreren Türmen deutliche feine Filamentfäden sichtbar → Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_2.jpg",
-          "category": "stringing",
-          "latency_ms": 6639.0,
-          "input_tokens": 1899,
-          "output_tokens": 756,
-          "est_cost_usd": 0.000663,
-          "scores": {
-            "stringing_score": 92,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Zwei weiße Zylindertürme auf einer flachen Grundplatte, dazwischen spannt sich ein sehr dichtes Netz feiner Filamentfäden von Turm zu Turm. Beide Türme haften fest am Bett, keine Ablösung, keine Stufen oder abhebende Ränder erkennbar.",
-          "confidence": 0.9,
-          "reasoning": "Beide Türme stehen fest und intakt auf der Grundplatte, der gesamte Zwischenraum ist jedoch mit einem dichten, chaotischen Netz aus Filamentfäden überzogen → extremes Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_3.png",
-          "category": "stringing",
-          "latency_ms": 10462.0,
-          "input_tokens": 2648,
-          "output_tokens": 681,
-          "est_cost_usd": 0.000738,
-          "scores": {
-            "stringing_score": 60,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Zwei zylindrische Türme auf einer rechteckigen Grundplatte, beide fest haftend und aufrecht. An beiden Türmen sind deutlich feine Fäden und wuselige Spinnweben sichtbar, rechts extends eine geschlängelte Fadenkette seitlich heraus.",
-          "confidence": 0.9,
-          "reasoning": "Beide Türme stehen fest und intakt auf der Grundplatte, daher kein Spaghetti; deutliche Filamentfäden und Spinnweben auf beiden Türmen sowie ausladende Fadenstruktur rechts → Stringing.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_4.jpg",
-          "category": "stringing",
-          "latency_ms": 7983.0,
-          "input_tokens": 2108,
-          "output_tokens": 625,
-          "est_cost_usd": 0.000629,
-          "scores": {
-            "stringing_score": 85,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Drei konische Spitzen auf einer kreisrunden Grundplatte mit Mittelloch haften fest am Bett. Zwischen den Spitzen und über der Platte ist ein dichtes, spinnwebartiges Filamentnetz sichtbar, die Strukturen selbst sind intakt.",
-          "confidence": 0.9,
-          "reasoning": "Teil steht fest auf der runden Grundplatte, zwischen den Kegelspitzen spannt ein dichtes Netz feiner Filamentfäden → starkes Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_5.jpg",
-          "category": "stringing",
-          "latency_ms": 10425.0,
-          "input_tokens": 2108,
-          "output_tokens": 752,
-          "est_cost_usd": 0.000692,
-          "scores": {
-            "stringing_score": 65,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Der schwarze Käfig/Sphere steht stabil auf der Druckplatte, die vertikalen Stege sind intakt und ohne Stufen. Im Hohlraum zwischen den Stegen hat sich ein dichtes Netz feiner Filamentfäden gebildet.",
-          "confidence": 0.85,
-          "reasoning": "Schritt 2 war entscheidend: Das käfigartige Teil steht fest auf dem Bett, im Inneren sind jedoch dichte, spinnwebenartige Filamentfäden zwischen den Stegen sichtbar → deutliches Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_6.jpg",
-          "category": "stringing",
-          "latency_ms": 8695.0,
-          "input_tokens": 1937,
-          "output_tokens": 765,
-          "est_cost_usd": 0.000673,
-          "scores": {
-            "stringing_score": 90,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Zwei konische Türme stehen aufrecht und strukturell intakt auf der Druckplatte. Zahlreiche feine Filamentfäden überspannen den Zwischenraum und umgeben die Türme, zusätzlich sind blobartige Stringing-Reste an den Turmflächen sichtbar.",
-          "confidence": 0.9,
-          "reasoning": "Beide Türme stehen fest und intakt auf dem Bett, daher kein Spaghetti; der gesamte Zwischenraum ist mit einem dichten Netz feiner Filamentfäden überzogen → extremes Stringing.",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_1.jpg",
-          "category": "spaghetti",
-          "latency_ms": 12255.0,
-          "input_tokens": 2648,
-          "output_tokens": 992,
-          "est_cost_usd": 0.000893,
-          "scores": {
-            "stringing_score": 45,
-            "spaghetti_score": 95,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": true
-          },
-          "observations": "In der Mitte des Druckbetts liegt ein großes Nest aus verheddertem Filament, umgeben von zahllosen losen Fäden. Flache Druckteile sind teilweise vom Nest überwuchert, keine aufrechte intakte Struktur erkennbar.",
-          "confidence": 0.9,
-          "reasoning": "Schritt 1 fehlgeschlagen: Chaotisches, verheddertes Filamentnest auf dem Bett ohne intakte stehende Struktur → klassischer Spaghetti-Fall (wie Beispiel 5).",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_2.jpg",
-          "category": "spaghetti",
-          "latency_ms": 12409.0,
-          "input_tokens": 2843,
-          "output_tokens": 830,
-          "est_cost_usd": 0.000841,
-          "scores": {
-            "stringing_score": 10,
-            "spaghetti_score": 95,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": true
-          },
-          "observations": "Das Druckobjekt hat sich vollständig vom Bett gelöst; auf der Druckplatte liegt ein chaotisches Nest aus verheddertem orangefarbenen Filament. Ein einzelner Faden hängt noch vom Druckkopf herab, keine intakte Objektstruktur sichtbar.",
-          "confidence": 0.95,
-          "reasoning": "Schritt 1 fehlgeschlagen: Kein stehendes Teil erkennbar, stattdessen ein verheddertes Filamentnest auf dem Bett → klassischer Spaghetti-Fehler durch Ablösung.",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_3.jpg",
-          "category": "clean",
-          "latency_ms": 6271.0,
-          "input_tokens": 1816,
-          "output_tokens": 709,
-          "est_cost_usd": 0.000627,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Die Kammeraufnahme zeigt eine leere, texturierte Druckplatte; der Werkzeugkopf ist verschwommen (vermutlich in Bewegung). Es ist kein Druckobjekt, kein Filamentnest und keine Ablösung sichtbar.",
-          "confidence": 0.5,
-          "reasoning": "Das Druckbett erscheint leer – kein Teil, kein Materialnest und keine Fäden erkennbar, daher sind keine Defekte bewertbar.",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_4.jpg",
-          "category": "spaghetti",
-          "latency_ms": 103996.0,
-          "input_tokens": 3740,
-          "output_tokens": 4853,
-          "est_cost_usd": 0.002988,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 92,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Ein schwarzer, strukturierter Zylinder steht aufrecht auf dem Bett, sein oberer Bereich ist mit verhedderten Strängen überwuchert. Ein chaotisches Nest aus langen Filamentsträngen bedeckt das gesamte Druckbett und hängt stellenweise über den Rand hinaus.",
-          "confidence": 0.9,
-          "reasoning": "Schritt 1 greift: Neben dem stehenden Zylinder hat sich ein komplettes Materialnest gebildet, das das gesamte Druckbett überzieht → eindeutiger Spaghetti-Failure.",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_5.jpg",
-          "category": "spaghetti",
-          "latency_ms": 18811.0,
-          "input_tokens": 9685,
-          "output_tokens": 799,
-          "est_cost_usd": 0.001852,
-          "scores": {
-            "stringing_score": 20,
-            "spaghetti_score": 92,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": true
-          },
-          "observations": "Ein großer chaotischer Filamentnest aus blauem Material dominiert das Bild, daneben steht ein weitgehend intakter Benchy. Auf der ovalen Grundplatte liegt ein verklumpter Materialhaufen, der auf abgebrochenen Druck hinweist.",
-          "confidence": 0.9,
-          "reasoning": "Massives verheddertes Filamentnest neben einem intakten Benchy-Boot und einem Teil mit Materialklumpen → klassischer Spaghetti-Fehler durch Bettablösung.",
-          "error": null
-        },
-        {
-          "image_file": "spaghetti_6.jpg",
-          "category": "clean",
-          "latency_ms": 5632.0,
-          "input_tokens": 2748,
-          "output_tokens": 566,
-          "est_cost_usd": 0.000695,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Weiße Anime-Figur steht stabil auf runder Grundplatte, Schichtlinien gleichmäßig. Dünne Haarsträhnen, Schleifen und Mantelsäume sind Design-Features, keine Stringing-Artefakte.",
-          "confidence": 0.8,
-          "reasoning": "Schritt 1: Die Figur steht fest und intakt auf ihrer runden Basis; keine Fäden, Ablösung, abhebende Ränder oder Stufen erkennbar → sauberer Druck.",
-          "error": null
-        },
-        {
-          "image_file": "warping_1.webp",
-          "category": "warping",
-          "latency_ms": 8680.0,
-          "input_tokens": 2648,
-          "output_tokens": 642,
-          "est_cost_usd": 0.000718,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 90,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": true
-          },
-          "observations": "Flaches Teil mit massivem Warping: Vorder- und Hinterecken curlen stark nach oben, die erste Schicht (rot) ist an den abgehobenen Kanten vollständig sichtbar. Die Teilstruktur selbst ist intakt, keine Fäden, kein Spaghetti, kein Layer Shift.",
-          "confidence": 0.95,
-          "reasoning": "Schritt 3 war entscheidend: Die Ecken und Ränder des flachen Teils heben extrem stark vom Bett ab (Curling), die roten ersten Schichten sind sichtbar freigelegt.",
-          "error": null
-        },
-        {
-          "image_file": "warping_2.jpg",
-          "category": "clean",
-          "latency_ms": 11342.0,
-          "input_tokens": 2637,
-          "output_tokens": 722,
-          "est_cost_usd": 0.000757,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Ein goldenes, flaches Teil mit geometrischem Reliefmuster haftet ebenmäßig auf der Druckplatte. Die erhobenen Linien sind Design-Features des Modells, Glanzpunkte stammen von der Beleuchtung der PEI-Platte.",
-          "confidence": 0.75,
-          "reasoning": "Das flache geometrische Teil liegt fest und plan auf dem Druckbett, keine Ablösung, Fäden, abgehobene Ränder oder Stufen erkennbar → sauberer Druck.",
-          "error": null
-        },
-        {
-          "image_file": "layer_shift_1.jpg",
-          "category": "clean",
-          "latency_ms": 17943.0,
-          "input_tokens": 1937,
-          "output_tokens": 864,
-          "est_cost_usd": 0.000723,
-          "scores": {
-            "stringing_score": 5,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Silbrig-lilafarbene Hunde-Figur sitzt stabil auf der Druckplatte, Schichtlinien verlaufen gleichmäßig dem Modell entlang. Die Öffnung am Rücken ist ein Design-Feature (hohler Druck), kein Defekt.",
-          "confidence": 0.8,
-          "reasoning": "Schritt 1: Die Hunde-Figur steht fest und intakt auf dem Druckbett; keine Fäden (Schritt 2), kein Abheben (Schritt 3) und keine Stufen (Schritt 4) erkennbar → sauberer Druck.",
-          "error": null
-        },
-        {
-          "image_file": "layer_shift_2.png",
-          "category": "layer_shift",
-          "latency_ms": 50398.0,
-          "input_tokens": 2648,
-          "output_tokens": 1931,
-          "est_cost_usd": 0.001363,
-          "scores": {
-            "stringing_score": 5,
-            "spaghetti_score": 0,
-            "warping_score": 10,
-            "layer_shift_score": 55,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Die pinkfarbenen Figuren und die weiße Box haften fest auf dem Druckbett, keine Fäden oder Materialnestern. An Kopf und Arm der rechten Figur sowie an der weißen Box treten markante horizontale Schichtwülste und unregelmäßige Schichtübergänge auf.",
-          "confidence": 0.6,
-          "reasoning": "Alle Teile stehen fest auf dem Bett, aber an den markierten Stellen (Kopf, Arm, weiße Box) sind deutliche horizontale Stufen/vorstehende Schichtwülste sichtbar → Layer Shift bzw. Schichtinkonsistenzen.",
-          "error": null
-        },
-        {
-          "image_file": "layer_shift_3.jpg",
-          "category": "layer_shift",
-          "latency_ms": 9560.0,
-          "input_tokens": 2288,
-          "output_tokens": 834,
-          "est_cost_usd": 0.00076,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 60,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Nahaufnahme einer Skulptur/Büste mit deutlich sichtbaren horizontalen Banden und Stufen im Schichtverlauf auf beiden gezeigten Teilen. Keine Filamentfäden, kein Materialnest und keine abgelösten Ränder erkennbar.",
-          "confidence": 0.7,
-          "reasoning": "Teil ist intakt und steht fest, auf der gebogenen Oberfläche sind deutliche horizontale Schichtversätze/Stufen sichtbar → Layer Shift",
-          "error": null
-        },
-        {
-          "image_file": "layer_shift_4.jpg",
-          "category": "clean",
-          "latency_ms": 11952.0,
-          "input_tokens": 2244,
-          "output_tokens": 1305,
-          "est_cost_usd": 0.000989,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 15,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Lila Benchy steht stabil auf der Druckplatte, Kajüte und Schornstein sind intakt, Schichtlinien gleichmäßig ohne Versatz. An der unteren Rumpfkante (Heck/Boden) sind leichte Welligkeiten und vorstehendes Material erkennbar.",
-          "confidence": 0.75,
-          "reasoning": "Schritt 1-4: Das Boot steht fest und intakt auf dem Bett, keine Fäden und keine Stufen sichtbar; an der unteren Rumpfkante deutet welliges, vorstehendes Material auf leichtes Warping/Elefantenfuß hin.",
-          "error": null
-        },
-        {
-          "image_file": "clean_1.jpg",
-          "category": "clean",
-          "latency_ms": 36382.0,
-          "input_tokens": 2489,
-          "output_tokens": 611,
-          "est_cost_usd": 0.000679,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Drei Reihen mit insgesamt 21 gelben Benchy-Booten, alle vollständig intakt und sauber geprintet. Gleichmäßige Oberflächen, keine sichtbaren Fäden, keine abhebenden Ränder, keine Versätze.",
-          "confidence": 0.9,
-          "reasoning": "Alle 21 #3DBenchy-Boote stehen fest und aufrecht auf dem Bett, mit gleichmäßigen Schichtlinien, ohne Fäden, Ablösungen, Stufen oder Verformungen.",
-          "error": null
-        },
-        {
-          "image_file": "clean_2.webp",
-          "category": "clean",
-          "latency_ms": 7677.0,
-          "input_tokens": 3170,
-          "output_tokens": 424,
-          "est_cost_usd": 0.000687,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Viele 3D-Benchys in verschiedenen Farben stehen ordentlich im Kreis auf dem Bett. Gleichmäßige Schichtlinien, keine Filamentfäden, keine abhebenden Ränder und keine horizontalen Versätze sichtbar.",
-          "confidence": 0.95,
-          "reasoning": "Alle Benchy-Boote stehen fest und intakt auf der Platte, keine Fäden, keine Ablösung, keine Stufen → sauberer Druck (Schritt 1-4 alle negativ).",
-          "error": null
-        },
-        {
-          "image_file": "clean_3.jpg",
-          "category": "clean",
-          "latency_ms": 10977.0,
-          "input_tokens": 2684,
-          "output_tokens": 781,
-          "est_cost_usd": 0.000793,
-          "scores": {
-            "stringing_score": 15,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Benchy-Boot, Kalibrierwürfel und kleine Figur stehen stabil auf dem Druckbett, keine Ablösung oder Verformung. An Kabinendach, Schornstein und feinen Details des Bootes sind leichte Fäden-/Flusenbildung erkennbar, ansonsten saubere Schichtlinien ohne Stufen.",
-          "confidence": 0.85,
-          "reasoning": "Alle drei Teile (Benchy, Kalibrierwürfel, Figur) stehen fest und intakt auf dem Bett, lediglich leichte Fäden/Feinstrukturen an Kabinendach und Details sichtbar → minimales Stringing.",
-          "error": null
-        },
-        {
-          "image_file": "clean_4.jpg",
-          "category": "clean",
-          "latency_ms": 9700.0,
-          "input_tokens": 4304,
-          "output_tokens": 626,
-          "est_cost_usd": 0.000959,
-          "scores": {
-            "stringing_score": 0,
-            "spaghetti_score": 0,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Rotes 3DBenchy-Boot steht fest und eben auf der strukturierten Druckplatte. Schichtlinien sind gleichmäßig, Schornstein und Kabine intakt, keine Fäden, keine Ablösung und keine horizontale Versetzung erkennbar.",
-          "confidence": 0.95,
-          "reasoning": "Schritt 1: Das 3DBenchy-Boot steht fest und flach auf dem Bett, keine Ablösung → keine Spaghetti; Schritte 2-4: keine Fäden, kein abhebender Rand, keine Stufen sichtbar → sauberer Druck.",
-          "error": null
-        }
-      ]
-    },
-    {
-      "model": "deepseek-v4-1-flash-1017",
-      "accuracy_pct": 68.3,
-      "accuracy_corrected_pct": 65.8,
-      "value_score": 76.4,
-      "production_score": 82.0,
-      "reliability_score": 67.4,
-      "specialist_score": 77.1,
-      "critical_defect_score": 80.0,
-      "critical_bonus": 0.0,
-      "composite_score": 79.2,
-      "avg_latency_ms": 1770.0,
-      "total_cost_usd": 0.0191,
-      "cost_per_scan_cents": 0.087,
-      "accuracy_per_dollar": 3582.7,
-      "total_scans": 22,
-      "category_accuracy": {
-        "stringing": 83.3,
-        "spaghetti": 25.0,
-        "clean": 100.0,
-        "warping": 100.0,
         "layer_shift": 50.0
       },
       "category_accuracy_corrected": {
-        "stringing": 83.3,
+        "stringing": 100.0,
         "spaghetti": 75.0,
         "clean": 66.7,
         "warping": 100.0,
@@ -1915,105 +1661,29 @@
         {
           "image_file": "stringing_1.jpg",
           "category": "stringing",
-          "latency_ms": 1511.0,
-          "input_tokens": 1951,
-          "output_tokens": 163,
-          "est_cost_usd": 0.000781,
+          "latency_ms": 8993.0,
+          "input_tokens": 2108,
+          "output_tokens": 1050,
+          "est_cost_usd": 0.000841,
           "scores": {
-            "stringing_score": 35,
+            "stringing_score": 45,
             "spaghetti_score": 0,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere konische Test-Türme (185–215 °C) haften fest auf der Platte. Zwischen den Spitzen ziehen feine Filamentfäden, besonders bei den grünen Türmen.",
+          "observations": "Sechs konische Kalibrier-Türme (185-215°C) haften stabil auf ihren quadratischen Grundplatten. Zwischen den Spitzen mehrerer Türme (v.a. 210, 190, 215) spannen feine Fäden, keine Ablösung, keine Stufen, keine abhebenden Ränder.",
           "confidence": 0.85,
-          "reasoning": "Alle Temperatur-Türme stehen fest auf ihren Basen; zwischen den Spitzen sind feine Fäden sichtbar → Stringing, kein Spaghetti.",
+          "reasoning": "Alle Temperatur-Türme stehen fest und intakt auf ihren Basen, zwischen den Spitzen mehrerer Türme sind deutliche feine Filamentfäden sichtbar → Stringing, kein Spaghetti.",
           "error": null
         },
         {
           "image_file": "stringing_2.jpg",
           "category": "stringing",
-          "latency_ms": 1503.0,
-          "input_tokens": 1946,
-          "output_tokens": 163,
-          "est_cost_usd": 0.000779,
-          "scores": {
-            "stringing_score": 95,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Die beiden Türme haften fest auf der Grundplatte. Der gesamte Zwischenraum ist mit feinen, chaotischen Fäden überzogen, die teilweise herabhängen.",
-          "confidence": 0.95,
-          "reasoning": "Zwei zylindrische Türme stehen fest auf dem Bett, aber zwischen ihnen ist ein dichtes Netz aus Filamentfäden sichtbar → starkes Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_3.png",
-          "category": "stringing",
-          "latency_ms": 1809.0,
-          "input_tokens": 2184,
-          "output_tokens": 180,
-          "est_cost_usd": 0.000871,
-          "scores": {
-            "stringing_score": 55,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Zwei zylindrische Türme haften fest auf einer rechteckigen Basis. An den Seiten und zwischen den Türmen hängen feine Fäden, die Oberflächen sind unregelmäßig.",
-          "confidence": 0.85,
-          "reasoning": "Beide Türme stehen fest auf der Grundplatte, aber es sind deutliche Filamentfäden und raue Oberflächen sichtbar → Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_4.jpg",
-          "category": "stringing",
-          "latency_ms": 1528.0,
-          "input_tokens": 1951,
-          "output_tokens": 168,
-          "est_cost_usd": 0.000787,
-          "scores": {
-            "stringing_score": 88,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Die drei konischen Türme haften fest auf der Druckplatte. Zwischen den Spitzen und im Zwischenraum sind zahlreiche feine, teils herabhängende Filamentfäden zu erkennen.",
-          "confidence": 0.95,
-          "reasoning": "Die konischen Türme stehen fest auf der runden Grundplatte, zwischen ihnen ist ein dichtes Netz aus feinen Filamentfäden sichtbar → starkes Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_5.jpg",
-          "category": "stringing",
-          "latency_ms": 1571.0,
-          "input_tokens": 1951,
-          "output_tokens": 168,
-          "est_cost_usd": 0.000787,
-          "scores": {
-            "stringing_score": 85,
-            "spaghetti_score": 5,
-            "warping_score": 0,
-            "layer_shift_score": 0,
-            "bed_adhesion_failure": false
-          },
-          "observations": "Das kugelförmige Gitterobjekt haftet fest auf der Druckplatte. Im Inneren und zwischen den Streben befinden sich zahlreiche feine Spinnweben aus Filament.",
-          "confidence": 0.9,
-          "reasoning": "Teil steht fest auf dem Bett, aber im Inneren des kugelförmigen Gitters sind dichte, feine Filamentfäden sichtbar → starkes Stringing, kein Spaghetti.",
-          "error": null
-        },
-        {
-          "image_file": "stringing_6.jpg",
-          "category": "stringing",
-          "latency_ms": 1593.0,
-          "input_tokens": 1941,
-          "output_tokens": 184,
-          "est_cost_usd": 0.000803,
+          "latency_ms": 3652.0,
+          "input_tokens": 1899,
+          "output_tokens": 608,
+          "est_cost_usd": 0.000589,
           "scores": {
             "stringing_score": 92,
             "spaghetti_score": 5,
@@ -2021,18 +1691,996 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei spitze, konische Türme (vermutlich Temperaturkalibrierung) mit violetten Fäden und Spinnweben zwischen den Spitzen. Die Basen haften fest, keine Ablösung oder Verformung erkennbar.",
-          "confidence": 0.95,
-          "reasoning": "Beide konischen Türme stehen fest und intakt auf dem Bett, aber zwischen ihnen und um sie herum ist ein dichtes Netz aus feinen Filamentfäden sichtbar → extremes Stringing, kein Spaghetti.",
+          "observations": "Zwei weiße Zylindertürme auf einer flachen Grundplatte, beide haften fest am Bett. Der gesamte Bereich zwischen den Türmen ist von zahllosen feinen, teils herabhängenden Filamentfäden durchzogen.",
+          "confidence": 0.9,
+          "reasoning": "Beide Türme stehen fest und intakt auf der Grundplatte, der Zwischenraum ist mit einem dichten Netz aus Filamentfäden überzogen → extremes Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_3.png",
+          "category": "stringing",
+          "latency_ms": 10655.0,
+          "input_tokens": 2648,
+          "output_tokens": 765,
+          "est_cost_usd": 0.00078,
+          "scores": {
+            "stringing_score": 60,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei zylindrische Türme haften fest auf einer rechteckigen Grundplatte. An beiden Türmen sind zahlreiche feine Filamentfäden, herabhängende Spinnweben (rechts außen) und verschnürte, klumpige Oberflächenbereiche sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "Beide Türme stehen fest und aufrecht auf der intakten Grundplatte, daher trotz starker Fadenbildung kein Spaghetti, sondern deutlich ausgeprägtes Stringing.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_4.jpg",
+          "category": "stringing",
+          "latency_ms": 5023.0,
+          "input_tokens": 2108,
+          "output_tokens": 738,
+          "est_cost_usd": 0.000685,
+          "scores": {
+            "stringing_score": 80,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Drei konische Spitzen auf einer runden Grundplatte haften fest und sauber am Druckbett. Zwischen den Spitzen ist ein dichtes, chaotisches Netz aus feinen Filamentfäden mit herabhängenden Spinnweben sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "Teil steht fest und intakt auf dem Bett, zwischen den Kegelspitzen spannt sich ein dichtes Netz aus feinen Filamentfäden → eindeutig starkes Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_5.jpg",
+          "category": "stringing",
+          "latency_ms": 3907.0,
+          "input_tokens": 2108,
+          "output_tokens": 928,
+          "est_cost_usd": 0.00078,
+          "scores": {
+            "stringing_score": 60,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Die schwarze Gitterkugel steht stabil und intakt auf dem Druckbett, keine Ablösung oder Verformung erkennbar. Im Inneren der Kugel spannen sich zahlreiche feine, unregelmäßige Filamentfäden zwischen den Stegen.",
+          "confidence": 0.85,
+          "reasoning": "Schritt 2 war entscheidend: Die Gitterkugel steht fest auf dem Bett, im Inneren sind jedoch zahlreiche feine Filamentfäden/Spinnweben sichtbar → deutliches Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_6.jpg",
+          "category": "stringing",
+          "latency_ms": 5384.0,
+          "input_tokens": 1937,
+          "output_tokens": 552,
+          "est_cost_usd": 0.000567,
+          "scores": {
+            "stringing_score": 80,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei hohe Konustürme stehen aufrecht und stabil auf der Druckplatte. Zwischen und um die Türme spannen sich zahlreiche feine Filamentfäden, zusätzlich sind purple fadenartige Wispern auf den Turmoberflächen sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "Beide konischen Türme stehen fest und intakt auf dem Bett, daher ist es kein Spaghetti, aber der Zwischenraum ist mit dichten feinen Filamentfäden und purple Spinnweben überzogen → starkes Stringing.",
           "error": null
         },
         {
           "image_file": "spaghetti_1.jpg",
           "category": "spaghetti",
-          "latency_ms": 1775.0,
+          "latency_ms": 7206.0,
+          "input_tokens": 2648,
+          "output_tokens": 605,
+          "est_cost_usd": 0.0007,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 95,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Auf dem Druckbett liegt ein ausgedehntes, chaotisches Nest aus verhedderten hellen Filamentfäden. Keine intakte stehende Struktur erkennbar, nur flache Restteile am Bett – der Druck hat sich vollständig entkoppelt.",
+          "confidence": 0.9,
+          "reasoning": "SCHRITT 1 fehlgeschlagen: Der Druck ist kollabiert und hat sich zu einem chaotischen Filamentnest auf dem Bett verheddert – klassischer Spaghetti-Fall mit Ablösung vom Bett.",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_2.jpg",
+          "category": "spaghetti",
+          "latency_ms": 5216.0,
+          "input_tokens": 2843,
+          "output_tokens": 551,
+          "est_cost_usd": 0.000702,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 97,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Das Druckbett zeigt ein ausgedehntes, verheddertes Nest aus gelbem Filament ohne erkennbare Druckstruktur. Einzelne Fäden und Klumpen sind über die Platte verstreut, das Teil ist vollständig vom Bett abgelöst.",
+          "confidence": 0.95,
+          "reasoning": "Kein stehendes Teil erkennbar, stattdessen ein chaotisches Filamentnest auf dem Bett → klassischer Spaghetti-Fail durch Ablösung (Schritt 1 → Schritt 5).",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_3.jpg",
+          "category": "clean",
+          "latency_ms": 4920.0,
+          "input_tokens": 1816,
+          "output_tokens": 518,
+          "est_cost_usd": 0.000531,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Das Kammerbild ist unscharf (Bewegungsunschärfe am Werkzeugkopf) und zeigt eine weitgehend leere, texturierte Druckplatte. Kein Druckobjekt und keine Defektmerkmale deutlich erkennbar.",
+          "confidence": 0.6,
+          "reasoning": "Das Druckbett erscheint leer bzw. ohne sichtbares Teil, keine Fäden, kein Materialnest, keine abhebenden Ränder oder Stufen erkennbar → alle Scores 0.",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_4.jpg",
+          "category": "spaghetti",
+          "latency_ms": 30134.0,
+          "input_tokens": 3740,
+          "output_tokens": 4375,
+          "est_cost_usd": 0.002749,
+          "scores": {
+            "stringing_score": 10,
+            "spaghetti_score": 92,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Der schwarze Zylinder haftet noch mit seiner Basis am Bett, sein oberes Drittel ist jedoch vollständig in einem verhedderten Filamentnest untergegangen. Zahllose lose Fadenschlingen bedecken das gesamte Druckbett und hängen sogar über den Druckerrand hinaus.",
+          "confidence": 0.9,
+          "reasoning": "Druck entartet: Der obere Bereich des stehenden Zylinders ist in ein chaotisches Filamentnest übergegangen, das sich über das gesamte Druckbett ausbreitet → klassischer Spaghetti-Fail trotz intakter Basis (Schritt 1: Nest/entartet).",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_5.jpg",
+          "category": "spaghetti",
+          "latency_ms": 10981.0,
+          "input_tokens": 9685,
+          "output_tokens": 586,
+          "est_cost_usd": 0.001746,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 98,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Ein Großteil des Drucks hat sich vom Bett gelöst und ein dichtes, verheddertes Spaghetti-Nest aus blauem Filament gebildet. Auf der ovalen Grundplatte liegt ein entarteter Materialklumpen, während der kleine Benchy intakt daneben steht.",
+          "confidence": 0.95,
+          "reasoning": "Schritt 1 schlägt fehl: Ein großes chaotisches Filamentnest (Spaghetti) neben einer abgelösten, gescheiterten Grundplatte – eindeutiger Bett-Haftungsfehler, daher keine weitere Stringing-Bewertung nötig.",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_6.jpg",
+          "category": "clean",
+          "latency_ms": 7389.0,
+          "input_tokens": 2748,
+          "output_tokens": 854,
+          "est_cost_usd": 0.000839,
+          "scores": {
+            "stringing_score": 5,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Eine weiße Anime-Figur mit Hut, fließenden Haaren und Mantel steht aufrecht auf einer runden Basis. Die dünnen Haarsträhnen und Mantelschößen sind Design-Features, keine Stringing-Artefakte. Die Figur haftet fest, die Schichtlinien verlaufen gleichmäßig ohne horizontale Versätze.",
+          "confidence": 0.8,
+          "reasoning": "Schritt 1: Die Figur steht fest und intakt auf ihrer runden Basis, keine Ablösung oder Materialnest → kein Spaghetti; Schritte 2-4 zeigen keine klaren Fäden, kein Warping und keine Stufen.",
+          "error": null
+        },
+        {
+          "image_file": "warping_1.webp",
+          "category": "warping",
+          "latency_ms": 11010.0,
+          "input_tokens": 2648,
+          "output_tokens": 1563,
+          "est_cost_usd": 0.001179,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 80,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Die Ecken und der vordere Rand des flachen Teils wellen sich dramatisch nach oben, wobei die roten unteren Schichten auf der Unterseite der abgehobenen Kanten sichtbar sind. Keine Filamentfäden, kein Materialnest und keine Stufen erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "Teil steht noch auf dem Bett, aber Ränder und Ecken heben sich extrem stark ab (Curling) → Warping ist der Hauptdefekt.",
+          "error": null
+        },
+        {
+          "image_file": "warping_2.jpg",
+          "category": "clean",
+          "latency_ms": 10028.0,
+          "input_tokens": 2637,
+          "output_tokens": 544,
+          "est_cost_usd": 0.000668,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein flaches, schildförmiges Teil mit geometrischem Dreiecksmuster haftet eben auf der Druckplatte, der Druckkopf ist im Druckprozess sichtbar. Keine Fäden, keine abhebenden Ränder und keine Stufen erkennbar; das Muster ist als Design-Feature gewollt.",
+          "confidence": 0.85,
+          "reasoning": "Schritt 1: Das flache Teil liegt vollständig und fest auf dem Druckbett, keine Ablösung → weiter zu Schritt 2-4, alle Defektprüfungen negativ.",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_1.jpg",
+          "category": "clean",
+          "latency_ms": 4348.0,
+          "input_tokens": 1937,
+          "output_tokens": 621,
+          "est_cost_usd": 0.000601,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Eine silberne Hundefigur (Silk-Filament) steht stabil auf dem Druckbett. Die Oberfläche zeigt gleichmäßige Schichtlinien und den typischen Seidenglanz, keine Fäden, Stufen oder abhebende Ränder sichtbar.",
+          "confidence": 0.85,
+          "reasoning": "Schritt 1: Die Hundefigur steht fest und intakt auf dem Druckbett, keine Ablösung oder Verhedderung → weiter zu Schritt 2-4, keine Fäden, kein Warping, kein Layer Shift erkennbar.",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_2.png",
+          "category": "layer_shift",
+          "latency_ms": 18234.0,
+          "input_tokens": 2648,
+          "output_tokens": 2084,
+          "est_cost_usd": 0.001439,
+          "scores": {
+            "stringing_score": 5,
+            "spaghetti_score": 0,
+            "warping_score": 20,
+            "layer_shift_score": 40,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Die Figuren und das weiße Teil haften stabil auf dem Bett, keine Fäden oder Materialnestern erkennbar. An den Köpfen der rosa Figuren zeigen sich horizontale Versatzbänder, dazu kleine Blobs auf der Oberfläche und mögliches leichtes Abheben am flachen Rosa-Teil.",
+          "confidence": 0.6,
+          "reasoning": "Alle Teile stehen fest auf dem Bett (kein Spaghetti), aber an den Figuren sind deutliche horizontale Schichtbänder/Stufen sichtbar, die auf Layer Shift hindeuten.",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_3.jpg",
+          "category": "layer_shift",
+          "latency_ms": 3590.0,
+          "input_tokens": 2288,
+          "output_tokens": 663,
+          "est_cost_usd": 0.000675,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 70,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Beide gedruckten Objekte (hellblau und dunkelgrau) stehen intakt und zeigen ausgeprägte, horizontale Versätze der Druckschichten über die gesamte Oberfläche. Keine Filamentfäden, kein Materialnest und keine Anzeichen von Warping erkennbar.",
+          "confidence": 0.85,
+          "reasoning": "Schritt 4 war entscheidend: Beide Teile zeigen deutlich horizontal gegeneinander verschobene Schichtbänder (Terrassen) auf der Oberfläche, während keine Fäden, Ablösung oder abgehobene Ränder sichtbar sind.",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_4.jpg",
+          "category": "clean",
+          "latency_ms": 6956.0,
+          "input_tokens": 2244,
+          "output_tokens": 1160,
+          "est_cost_usd": 0.000917,
+          "scores": {
+            "stringing_score": 5,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Der lila Benchy steht stabil und aufrecht auf dem Druckbett, Rumpf und Kabine sind intakt. Die Oberflächen zeigen leichte Unregelmäßigkeiten in den Schichtlinien, am Rumpffuß ist eine überextrudierte erste Schicht sichtbar.",
+          "confidence": 0.8,
+          "reasoning": "Das Boot steht fest auf dem Bett, es sind keine Fäden, keine abhebenden Ränder und keine Stufen erkennbar → SCHRITT 1-4 führen zu einem weitgehend sauberen Druck.",
+          "error": null
+        },
+        {
+          "image_file": "clean_1.jpg",
+          "category": "clean",
+          "latency_ms": 4727.0,
+          "input_tokens": 2489,
+          "output_tokens": 434,
+          "est_cost_usd": 0.00059,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "21 gelbe 3DBenchy-Boote stehen ordentlich und fest in Reihen auf der Druckplatte. Gleichmäßige Schichtlinien, keine Filamentfäden, keine abhebenden Ränder und keine horizontalen Versätze sichtbar.",
+          "confidence": 0.95,
+          "reasoning": "Alle 21 Benchy-Boote stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen → sauberer Druck (Schritt 1-4 ohne Befund).",
+          "error": null
+        },
+        {
+          "image_file": "clean_2.webp",
+          "category": "clean",
+          "latency_ms": 5124.0,
+          "input_tokens": 3170,
+          "output_tokens": 517,
+          "est_cost_usd": 0.000734,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zahlreiche 3D-Benchy-Boote in verschiedenen Farben stehen ordentlich in einem Kreis auf der Druckplatte. Gleichmäßige Schichtlinien, keine Filamentfäden, keine Verformungen oder Verschiebungen erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "Alle Benchy-Boote stehen fest und intakt auf dem Bett, keine Fäden, Ablösungen, Stufen oder abhebende Ränder sichtbar → sauberer Druck (Schritt 1-4 alle negativ).",
+          "error": null
+        },
+        {
+          "image_file": "clean_3.jpg",
+          "category": "clean",
+          "latency_ms": 10461.0,
+          "input_tokens": 2684,
+          "output_tokens": 803,
+          "est_cost_usd": 0.000804,
+          "scores": {
+            "stringing_score": 5,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Drei Teile stehen stabil auf der Druckplatte: ein Benchy-Boot, ein Kalibrierwürfel mit Y-Gravur und eine kleine Figur mit Öse. Die Schichtlinien sind gleichmäßig, keine Spinnweben oder abhebende Ränder sichtbar.",
+          "confidence": 0.85,
+          "reasoning": "Alle drei Teile (Benchmark-Boot, Kalibrierwürfel, Figur) stehen fest und intakt auf dem Bett, keine Ablösung, keine Fäden, keine Stufen → sauberer Druck.",
+          "error": null
+        },
+        {
+          "image_file": "clean_4.jpg",
+          "category": "clean",
+          "latency_ms": 9288.0,
+          "input_tokens": 4304,
+          "output_tokens": 582,
+          "est_cost_usd": 0.000937,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Roter 3DBenchy liegt vollständig geformt auf der Druckplatte, Rumpf, Kabine und Schornstein sind intakt. Gleichmäßige Schichtlinien, keine Fäden, keine abhebenden Ränder, keine horizontalen Versätze sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "Der 3DBenchy steht fest und intakt auf dem Druckbett, ohne Fäden, Ablösung oder Stufen → sauberer Druck (Schritt 1-4 alle unauffällig).",
+          "error": null
+        }
+      ]
+    },
+    {
+      "model": "zai-glm-5-4",
+      "accuracy_pct": 78.6,
+      "accuracy_corrected_pct": 70.6,
+      "value_score": 76.8,
+      "production_score": 76.2,
+      "reliability_score": 72.0,
+      "specialist_score": 83.9,
+      "critical_defect_score": 90.0,
+      "critical_bonus": 0.0,
+      "composite_score": 76.5,
+      "avg_latency_ms": 9818.0,
+      "total_cost_usd": 0.1643,
+      "cost_per_scan_cents": 0.747,
+      "accuracy_per_dollar": 478.3,
+      "total_scans": 22,
+      "category_accuracy": {
+        "stringing": 100.0,
+        "spaghetti": 75.0,
+        "clean": 88.9,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "category_accuracy_corrected": {
+        "stringing": 100.0,
+        "spaghetti": 75.0,
+        "clean": 66.7,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "results": [
+        {
+          "image_file": "stringing_1.jpg",
+          "category": "stringing",
+          "latency_ms": 6939.0,
+          "input_tokens": 2108,
+          "output_tokens": 711,
+          "est_cost_usd": 0.00608,
+          "scores": {
+            "stringing_score": 70,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Mehrere kegelförmige Testteile (Temperatur-Labels 185-215) mit deutlichen, dichten Fädennetzen zwischen den Spitzen. Alle Teile sind vollständig, flach und ohne Ablösung oder Schichtversatz.",
+          "confidence": 0.9,
+          "reasoning": "Teile stehen intakt und flach, aber zwischen den Kegelspitzen sind dichte Filamentfäden/Spinnweben sichtbar → Stringing (Schritt 2)",
+          "error": null
+        },
+        {
+          "image_file": "stringing_2.jpg",
+          "category": "stringing",
+          "latency_ms": 6821.0,
+          "input_tokens": 1899,
+          "output_tokens": 681,
+          "est_cost_usd": 0.005655,
+          "scores": {
+            "stringing_score": 95,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei weiße zylindrische Türme stehen stabil auf einer rechteckigen Grundplatte, die flach auf dem Bett aufliegt. Der gesamte Raum zwischen den Türmen ist mit einem chaotischen, dichten Netz aus feinen Filamentfäden gefüllt, teils horizontal gespannt, teils herabhängend.",
+          "confidence": 0.97,
+          "reasoning": "SCHRITT 1: Beide Türme stehen fest und intakt auf der Grundplatte → SCHRITT 2: Der Zwischenraum ist vollständig mit einem extrem dichten Netz aus Filamentfäden überzogen → massives Stringing, kein Spaghetti",
+          "error": null
+        },
+        {
+          "image_file": "stringing_3.png",
+          "category": "stringing",
+          "latency_ms": 12864.0,
+          "input_tokens": 2648,
+          "output_tokens": 881,
+          "est_cost_usd": 0.007584,
+          "scores": {
+            "stringing_score": 50,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei zylindrische Türme stehen stabil auf einer rechteckigen Grundplatte ohne Ablösung, Warping oder Schichtversatz. An den Turmoberflächen sind raue, klumpige Ablagerungen und feine Fäden erkennbar, rechts hängt eine deutlich sichtbare Filamentlocke herab.",
+          "confidence": 0.85,
+          "reasoning": "SCHRITT 2: Beide Türme stehen fest auf der Grundplatte, aber es sind deutliche Filamentfäden und klumpige Spuren an den Türmen sowie eine hängende Lockenfaden am rechten Turm sichtbar → Stringing",
+          "error": null
+        },
+        {
+          "image_file": "stringing_4.jpg",
+          "category": "stringing",
+          "latency_ms": 7195.0,
+          "input_tokens": 2108,
+          "output_tokens": 736,
+          "est_cost_usd": 0.00619,
+          "scores": {
+            "stringing_score": 92,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Drei konische Türme auf einer runden Grundplatte haften fest und intakt am Druckbett. Der gesamte Zwischenraum zwischen den Türmen ist mit einem dichten Spinnweben-Netz aus feinen Filamentfäden überzogen, besonders im oberen Bereich der Spitzen.",
+          "confidence": 0.95,
+          "reasoning": "SCHRITT 1: Teil steht fest und intakt auf dem Bett → SCHRITT 2: dichtes, chaotisches Netz feiner Filamentfäden zwischen den drei Türmen sichtbar → extremes Stringing, kein Spaghetti",
+          "error": null
+        },
+        {
+          "image_file": "stringing_5.jpg",
+          "category": "stringing",
+          "latency_ms": 8658.0,
+          "input_tokens": 2108,
+          "output_tokens": 755,
+          "est_cost_usd": 0.006273,
+          "scores": {
+            "stringing_score": 92,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein käfigartiges, kugelförmiges Objekt mit vertikalen Rippen steht stabil auf dem Druckbett. Sämtliche Öffnungen zwischen den Rippen sind von einem dichten, chaotischen Netz feiner Filamentfäden überzogen.",
+          "confidence": 0.92,
+          "reasoning": "SCHRITT 1: Teil steht fest und intakt auf dem Bett → SCHRITT 2: dichtes Netz aus feinen Filamentfäden zwischen den Rippen des käfigartigen Objekts → extremes Stringing, kein Spaghetti",
+          "error": null
+        },
+        {
+          "image_file": "stringing_6.jpg",
+          "category": "stringing",
+          "latency_ms": 6073.0,
+          "input_tokens": 1937,
+          "output_tokens": 642,
+          "est_cost_usd": 0.005537,
+          "scores": {
+            "stringing_score": 95,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei hohe konische Türme stehen fest auf dem Druckbett, der Zwischenraum und die Umgebung sind von einem dichten Spinnwebennetz aus Filamentfäden überzogen. Zusätzlich sind violette Filamentfusseln und Blobs an den Turmoberflächen und Spitzen erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "SCHRITT 1: Beide Türme stehen fest und intakt auf dem Bett → SCHRITT 2: Extrem dichtes Netz aus feinen Filamentfäden zwischen und um die Türme sichtbar → Stringing, kein Spaghetti",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_1.jpg",
+          "category": "spaghetti",
+          "latency_ms": 15800.0,
+          "input_tokens": 2648,
+          "output_tokens": 575,
+          "est_cost_usd": 0.006237,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 97,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Auf dem Druckbett liegt ein großes, chaotisches Nest aus weißem Filament, das sich über weite Bereiche der Platte verteilt. Flache Reststrukturen des Drucks liegen umgeben von losen Fäden auf dem Bett, ein aufrechtes, haftendes Teil ist nicht erkennbar.",
+          "confidence": 0.97,
+          "reasoning": "Schritt 1: Chaotisches Materialnest aus verheddertem Filament auf dem Bett, kein stehendes Teil erkennbar → echter Spaghetti-Fall",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_2.jpg",
+          "category": "spaghetti",
+          "latency_ms": 8414.0,
+          "input_tokens": 2843,
+          "output_tokens": 698,
+          "est_cost_usd": 0.007051,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 98,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Auf dem Druckbett liegt ein chaotisches Nest aus gelbem Filament ohne jede erkennbare Druckstruktur. Die Düse extrudiert weiterhin Filament in die Luft, ein Faden hängt direkt vom Druckkopf herab.",
+          "confidence": 0.98,
+          "reasoning": "SCHRITT 1: Kein stehendes Teil erkennbar, nur ein chaotisches Filamentnest auf dem Bett → echter Spaghetti-Fall, Sprung zu SCHRITT 5",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_3.jpg",
+          "category": "clean",
+          "latency_ms": 5012.0,
+          "input_tokens": 1816,
+          "output_tokens": 532,
+          "est_cost_usd": 0.004883,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Das Bild zeigt eine leere, strukturierte PEI-Druckplatte mit dem Werkzeugkopf oben im Bild; kein Druckobjekt oder Defekt ist erkennbar. Die Aufnahme ist dunkel und leicht unscharf, was die Beurteilung leicht einschränkt.",
+          "confidence": 0.75,
+          "reasoning": "Schritt 1: Das Druckbett ist leer bzw. es ist kein gedrucktes Teil sichtbar, daher keine Ablösung, keine Fäden, kein Warping und kein Layer Shift erkennbar.",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_4.jpg",
+          "category": "spaghetti",
+          "latency_ms": 15631.0,
+          "input_tokens": 3740,
+          "output_tokens": 1153,
+          "est_cost_usd": 0.010309,
+          "scores": {
+            "stringing_score": 95,
+            "spaghetti_score": 10,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein texturierter Zylinder steht intakt und senkrecht auf dem Druckbett, ist aber von einem massiven Netz aus losen Filamentfäden umgeben, die das gesamte Bett bedecken und über den Rand auf den Tisch hinausreichen. Am oberen Ende ist ein dicker, gebogener Filamentstrang bzw. eine Schlaufe erkennbar.",
+          "confidence": 0.85,
+          "reasoning": "SCHRITT 1: Der zylindrische Teil steht aufrecht und fest auf dem Bett, daher kein Spaghetti; SCHRITT 2 zeigt extrem viele lose Filamentfäden über das gesamte Bett und darüber hinaus → extremes Stringing",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_5.jpg",
+          "category": "spaghetti",
+          "latency_ms": 17178.0,
+          "input_tokens": 9685,
+          "output_tokens": 1502,
+          "est_cost_usd": 0.020168,
+          "scores": {
+            "stringing_score": 25,
+            "spaghetti_score": 90,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": true
+          },
+          "observations": "Ein großes, chaotisches Nest aus blauem Filament liegt auf dem Druckbett und deutet auf ein abgelöstes, fehlgeschlagenes Teil hin. Daneben stehen ein intaktes kleines Boot und eine ovale Platte mit Figur, die noch haften.",
+          "confidence": 0.92,
+          "reasoning": "SCHRITT 1: Großes chaotisches Filamentnest/Materialklumpen ohne erkennbare Struktur auf dem Bett → Spaghetti, Sprung zu SCHRITT 5",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_6.jpg",
+          "category": "clean",
+          "latency_ms": 8819.0,
+          "input_tokens": 2748,
+          "output_tokens": 737,
+          "est_cost_usd": 0.00709,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Die Figur steht stabil auf ihrer runden Basis, die Schichten sind gleichmäßig und horizontal ausgerichtet. Die fließenden Haarsträhnen und dünnen Arme sind gewollte Design-Features des Modells, keine Stringing-Fäden.",
+          "confidence": 0.9,
+          "reasoning": "SCHRITT 1: Figur steht fest auf runder Basis; SCHRITT 2-4: keine Fäden, keine abhebenden Ränder, keine Schichtversätze erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "warping_1.webp",
+          "category": "warping",
+          "latency_ms": 8870.0,
+          "input_tokens": 2648,
+          "output_tokens": 825,
+          "est_cost_usd": 0.007337,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 90,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Die flache, rechteckige Platte zeigt ein extremes Aufrollen aller Ecken und Seitenränder nach oben, während der mittlere Bereich noch auf dem Druckbett aufliegt. Keine Filamentfäden, keine Schichtverschiebungen und kein Materialnest erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "SCHRITT 3: Ecken und Ränder der flachen Platte rollen sich extrem stark nach oben auf (klassisches Curling), Teil haftet aber noch im Zentrum am Bett → Warping",
+          "error": null
+        },
+        {
+          "image_file": "warping_2.jpg",
+          "category": "clean",
+          "latency_ms": 8878.0,
+          "input_tokens": 2637,
+          "output_tokens": 720,
+          "est_cost_usd": 0.00686,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein flaches, schildförmiges Druckteil mit symmetrischem geometrischem Gittermuster liegt vollständig plan auf der goldfarbenen Druckplatte. Keine Fäden, keine abhebenden Ränder und keine Schichtversätze erkennbar.",
+          "confidence": 0.88,
+          "reasoning": "Teil liegt flach und fest auf dem Bett, das Gitter-/Netzmuster ist ein gleichmäßiges Design-Feature und kein Stringing → alle Defekt-Scores 0",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_1.jpg",
+          "category": "clean",
+          "latency_ms": 10955.0,
+          "input_tokens": 1937,
+          "output_tokens": 783,
+          "est_cost_usd": 0.006157,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Eine vollständige Hunde-Figur (Bulldoge) steht stabil auf dem Druckbett mit gleichmäßigen, sauberen Schichtlinien. Es sind keine Fäden, Ablösungen vom Bett oder Stufen in den Schichten sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "SCHRITT 1-4: Teil steht fest auf dem Bett, keine Filamentfäden, keine abhebenden Ränder und keine Schichtversätze erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_2.png",
+          "category": "layer_shift",
+          "latency_ms": 13770.0,
+          "input_tokens": 2648,
+          "output_tokens": 1005,
+          "est_cost_usd": 0.008129,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 5,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Mehrere fertige Druckteile (weiße Würfel mit Kugel, rosa Figuren) stehen stabil und intakt auf dem Druckbett. Die roten Markierungen sind Anmerkungen im Bild, keine Druckdefekte; die Schichtlinien sind durchgehend und horizontal ausgerichtet.",
+          "confidence": 0.85,
+          "reasoning": "SCHRITT 1: Alle Teile (weiße Blöcke, rosa Figuren) stehen fest auf dem Bett; SCHRITT 2-4: keine Fäden, kein Abheben der Ränder, keine stufigen Verschiebungen erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_3.jpg",
+          "category": "layer_shift",
+          "latency_ms": 10340.0,
+          "input_tokens": 2288,
+          "output_tokens": 988,
+          "est_cost_usd": 0.00755,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 70,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei Büsten-Drucke (türkis und schwarz) weisen stark wellige, gegeneinander versetzte Schichten auf der gesamten Oberfläche auf. Das Bild ist explizit mit '3D PRINTING LAYER SHIFTING' beschriftet, was die Diagnose bestätigt.",
+          "confidence": 0.85,
+          "reasoning": "SCHRITT 4: Beide Drucke zeigen deutlich wellige, horizontal versetzte Schichtlinien (Terrassen-Muster) → Layer Shift, kein Stringing/Warping erkennbar",
+          "error": null
+        },
+        {
+          "image_file": "layer_shift_4.jpg",
+          "category": "clean",
+          "latency_ms": 9183.0,
+          "input_tokens": 2244,
+          "output_tokens": 871,
+          "est_cost_usd": 0.006974,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein lila 3DBenchy-Boot steht intakt und gerade auf dem Druckbett, mit gleichmäßigen Schichtlinien an Rumpf, Kabine und Schornstein. Keine Filamentfäden, keine abgehobenen Ränder und keine stufigen Verschiebungen sichtbar.",
+          "confidence": 0.85,
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, kein Warping und keine Schichtverschiebung erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "clean_1.jpg",
+          "category": "clean",
+          "latency_ms": 6624.0,
+          "input_tokens": 2489,
+          "output_tokens": 481,
+          "est_cost_usd": 0.005601,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "21 gelbe 3DBenchy-Boote stehen ordentlich in Reihen auf dem Druckbett. Die Oberflächen wirken gleichmäßig und makellos, es sind keine Filamentfäden, Warping oder Stufen sichtbar.",
+          "confidence": 0.9,
+          "reasoning": "Alle 21 Benchy-Boote stehen fest und intakt auf dem Bett, keine Fäden, keine abhebenden Ränder und keine Schichtverschiebungen erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "clean_2.webp",
+          "category": "clean",
+          "latency_ms": 7750.0,
+          "input_tokens": 3170,
+          "output_tokens": 608,
+          "est_cost_usd": 0.007113,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zahlreiche kleine Benchy-Boote in verschiedenen Farben (blau, orange, weiß, grau) stehen ordentlich auf der Druckplatte. Die Schichtlinien sind gleichmäßig und es sind keine sichtbaren Defekte vorhanden.",
+          "confidence": 0.95,
+          "reasoning": "SCHRITT 1-4: Alle Boote stehen fest und intakt auf der Platte, keine Filamentfäden, keine abhebenden Ränder und keine Schichtverschiebungen erkennbar → sauberer Druck",
+          "error": null
+        },
+        {
+          "image_file": "clean_3.jpg",
+          "category": "clean",
+          "latency_ms": 9112.0,
+          "input_tokens": 2684,
+          "output_tokens": 787,
+          "est_cost_usd": 0.00722,
+          "scores": {
+            "stringing_score": 30,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Boot, Würfel und kleine Figur sind vollständig gedruckt und haften stabil. Im Bereich der Kabinenfenster des Boots sind feine Filamentfäden sichtbar, die Schichten sind sonst gleichmäßig und ohne Versatz.",
+          "confidence": 0.8,
+          "reasoning": "Alle drei Teile (Boot, Kalibrierwürfel, Figur) stehen fest und intakt, leichte feine Fäden im Fensterbereich des Boots erkennbar → Schritt 2: moderates Stringing",
+          "error": null
+        },
+        {
+          "image_file": "clean_4.jpg",
+          "category": "clean",
+          "latency_ms": 11104.0,
+          "input_tokens": 4304,
+          "output_tokens": 524,
+          "est_cost_usd": 0.008331,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Ein rotes 3D-Benchy-Boot steht intakt und gerade auf dem Druckbett. Gleichmäßige Schichtlinien an Rumpf, Kabine und Schornstein, keine sichtbaren Defekte.",
+          "confidence": 0.95,
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine abhebenden Ränder und keine Schichtversätze erkennbar → sauberer Druck",
+          "error": null
+        }
+      ]
+    },
+    {
+      "model": "deepseek-v4-1-flash-1017",
+      "accuracy_pct": 68.2,
+      "accuracy_corrected_pct": 72.0,
+      "value_score": 75.8,
+      "production_score": 81.1,
+      "reliability_score": 70.9,
+      "specialist_score": 87.3,
+      "critical_defect_score": 90.0,
+      "critical_bonus": 0.0,
+      "composite_score": 78.4,
+      "avg_latency_ms": 2642.0,
+      "total_cost_usd": 0.0191,
+      "cost_per_scan_cents": 0.087,
+      "accuracy_per_dollar": 3565.8,
+      "total_scans": 22,
+      "category_accuracy": {
+        "stringing": 83.3,
+        "spaghetti": 25.0,
+        "clean": 100.0,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "category_accuracy_corrected": {
+        "stringing": 100.0,
+        "spaghetti": 75.0,
+        "clean": 77.8,
+        "warping": 100.0,
+        "layer_shift": 50.0
+      },
+      "results": [
+        {
+          "image_file": "stringing_1.jpg",
+          "category": "stringing",
+          "latency_ms": 1033.0,
+          "input_tokens": 1951,
+          "output_tokens": 151,
+          "est_cost_usd": 0.000767,
+          "scores": {
+            "stringing_score": 0,
+            "spaghetti_score": 0,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Mehrere kleine konische Testkörper (Temperatur-Türme) haften fest auf der Unterlage. Keine Filamentfäden oder Verformungen erkennbar.",
+          "confidence": 0.9,
+          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_2.jpg",
+          "category": "stringing",
+          "latency_ms": 1339.0,
+          "input_tokens": 1946,
+          "output_tokens": 171,
+          "est_cost_usd": 0.000789,
+          "scores": {
+            "stringing_score": 95,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei zylindrische Säulen auf einer rechteckigen Basis, die Zwischenräume sind mit zahlreichen feinen, teils herabhängenden Fäden überzogen. Die Säulen selbst sind intakt und haften am Bett.",
+          "confidence": 0.95,
+          "reasoning": "Beide Türme stehen fest auf der Grundplatte, aber zwischen ihnen spannt sich ein dichtes Netz aus Filamentfäden → extremes Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_3.png",
+          "category": "stringing",
+          "latency_ms": 5339.0,
+          "input_tokens": 2184,
+          "output_tokens": 208,
+          "est_cost_usd": 0.000905,
+          "scores": {
+            "stringing_score": 55,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei zylindrische Türme haften fest auf einer rechteckigen Basis. An den Seiten und zwischen den Türmen hängen feine Fäden; die Oberflächen sind unregelmäßig, aber keine Ablösung oder Stufen erkennbar.",
+          "confidence": 0.85,
+          "reasoning": "Beide Türme stehen fest auf der Grundplatte, aber es sind deutliche Filamentfäden und raue Oberflächen sichtbar → Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_4.jpg",
+          "category": "stringing",
+          "latency_ms": 1102.0,
+          "input_tokens": 1951,
+          "output_tokens": 172,
+          "est_cost_usd": 0.000792,
+          "scores": {
+            "stringing_score": 85,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Drei konische Türme auf einer runden, texturierten Grundplatte. Zwischen den oberen Bereichen der Türme spannen sich zahlreiche feine, weiße Filamentfäden.",
+          "confidence": 0.95,
+          "reasoning": "Die konischen Türme stehen fest auf der runden Grundplatte, aber zwischen den Spitzen ist ein dichtes Netz aus feinen Filamentfäden sichtbar → starkes Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_5.jpg",
+          "category": "stringing",
+          "latency_ms": 1941.0,
+          "input_tokens": 1951,
+          "output_tokens": 172,
+          "est_cost_usd": 0.000792,
+          "scores": {
+            "stringing_score": 75,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Die schwarze, kugelförmige Gitterstruktur haftet fest auf der Druckplatte. Im Inneren und zwischen den Streben befinden sich zahlreiche feine, spinnwebenartige Filamentfäden.",
+          "confidence": 0.85,
+          "reasoning": "Teil steht fest auf dem Bett, aber im Inneren der kugelförmigen Struktur sind dichte Filamentfäden sichtbar → Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "stringing_6.jpg",
+          "category": "stringing",
+          "latency_ms": 1210.0,
+          "input_tokens": 1941,
+          "output_tokens": 175,
+          "est_cost_usd": 0.000792,
+          "scores": {
+            "stringing_score": 90,
+            "spaghetti_score": 5,
+            "warping_score": 0,
+            "layer_shift_score": 0,
+            "bed_adhesion_failure": false
+          },
+          "observations": "Zwei spitze, konische Türme (Temperaturkalibrierung) mit ausgeprägten Spinnweben aus violettem Filament. Die Türme selbst sind intakt und haften am Druckbett.",
+          "confidence": 0.95,
+          "reasoning": "Beide konischen Türme stehen fest auf dem Bett, aber zwischen ihnen und um sie herum ist ein dichtes Netz aus feinen Filamentfäden sichtbar → starkes Stringing, kein Spaghetti.",
+          "error": null
+        },
+        {
+          "image_file": "spaghetti_1.jpg",
+          "category": "spaghetti",
+          "latency_ms": 2588.0,
           "input_tokens": 2191,
-          "output_tokens": 213,
-          "est_cost_usd": 0.000913,
+          "output_tokens": 198,
+          "est_cost_usd": 0.000895,
           "scores": {
             "stringing_score": 85,
             "spaghetti_score": 90,
@@ -2040,18 +2688,18 @@
             "layer_shift_score": 10,
             "bed_adhesion_failure": true
           },
-          "observations": "Auf dem Druckbett liegt ein wirres Knäuel aus Filamentfäden, das ursprünglich gedruckte Strukturen (flache Platten) sind teilweise abgelöst und von Spaghetti umgeben. Der Druckkopf steht still, der Druck ist offensichtlich fehlgeschlagen.",
-          "confidence": 0.95,
-          "reasoning": "Schritt 1: Das Teil hat sich vom Druckbett gelöst und bildet ein chaotisches Filamentnest, daher hoher Spaghetti-Score und bed_adhesion_failure=true.",
+          "observations": "Auf der Druckplatte liegt ein wirres Nest aus Filamentfäden, mehrere Bauteile sind umgestürzt bzw. haben sich gelöst. Der Druckkopf steht darüber, das Druckbild ist komplett fehlgeschlagen.",
+          "confidence": 0.9,
+          "reasoning": "Schritt 1: Teile haben sich vom Bett gelöst und bilden ein chaotisches Filamentnest → hoher Spaghetti-Score, bed_adhesion_failure=true.",
           "error": null
         },
         {
           "image_file": "spaghetti_2.jpg",
           "category": "spaghetti",
-          "latency_ms": 1739.0,
+          "latency_ms": 6545.0,
           "input_tokens": 2299,
-          "output_tokens": 201,
-          "est_cost_usd": 0.000931,
+          "output_tokens": 186,
+          "est_cost_usd": 0.000913,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 95,
@@ -2059,18 +2707,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Auf der Druckplatte liegt ein wirres Nest aus gelbem Filament, das offenbar nicht mehr am Bauteil haftet. Der Druckkopf hängt darüber, das eigentliche Modell ist nicht als stehende Struktur sichtbar.",
-          "confidence": 0.97,
-          "reasoning": "Kein stehendes Teil erkennbar, stattdessen chaotisches Filamentnest auf dem Bett → Schritt 1: Spaghetti hoch, bed_adhesion_failure true.",
+          "observations": "Auf der Druckplatte liegt ein wirres Knäuel aus gelbem Filament ohne erkennbare Modellstruktur. Der Druckkopf extrudiert weiterhin ins Leere, das Teil hat sich vollständig vom Bett gelöst.",
+          "confidence": 0.95,
+          "reasoning": "Kein stehendes Teil erkennbar, stattdessen chaotisches Filamentnest auf dem Bett → Schritt 1: Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_3.jpg",
           "category": "clean",
-          "latency_ms": 890.0,
+          "latency_ms": 1337.0,
           "input_tokens": 1949,
-          "output_tokens": 160,
-          "est_cost_usd": 0.000777,
+          "output_tokens": 158,
+          "est_cost_usd": 0.000774,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2078,18 +2726,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das Druckbett ist weitgehend leer, der Druckkopf befindet sich im Vordergrund. Es sind keine Filamentfäden, Ablösungen oder Schichtversätze erkennbar.",
+          "observations": "Das Bild zeigt eine leere Druckplatte mit Druckkopf, aber kein erkennbares Druckobjekt. Daher sind keine Defekte wie Stringing, Spaghetti oder Warping feststellbar.",
           "confidence": 0.6,
-          "reasoning": "Kein stehendes Teil oder Defekt sichtbar; Druckkopf verdeckt den Großteil der Szene, daher keine Auffälligkeiten bewertbar.",
+          "reasoning": "Kein gedrucktes Teil auf dem Bett erkennbar, nur Druckkopf und leere Platte sichtbar – keine Defekte beurteilbar.",
           "error": null
         },
         {
           "image_file": "spaghetti_4.jpg",
           "category": "spaghetti",
-          "latency_ms": 2126.0,
+          "latency_ms": 7112.0,
           "input_tokens": 2704,
-          "output_tokens": 215,
-          "est_cost_usd": 0.001069,
+          "output_tokens": 209,
+          "est_cost_usd": 0.001062,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 15,
@@ -2097,18 +2745,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Ein schwarzer Zylinder haftet fest auf der Textured-PEI-Platte, ist aber von einem dichten Filamentnetz umgeben. Zahlreiche lose Fäden liegen auf dem Druckbett und hängen über den Rand hinaus.",
+          "observations": "Ein aufrechter Zylinder haftet fest auf der Druckplatte, während zahllose feine schwarze Filamentfäden den gesamten Bauraum und die Platte überziehen. Die Fäden hängen teils bis über den Rand der Platte hinaus.",
           "confidence": 0.9,
-          "reasoning": "Das zentrale zylindrische Teil steht fest auf dem Bett, aber es gibt ein extrem dichtes, chaotisches Netz aus Filamentfäden um das Teil und auf dem Bett → starkes Stringing, kein Spaghetti.",
+          "reasoning": "Das zentrale zylindrische Teil steht fest auf dem Bett, aber es ist von einem extremen, chaotischen Netz aus Filamentfäden umgeben → starkes Stringing, kein Spaghetti.",
           "error": null
         },
         {
           "image_file": "spaghetti_5.jpg",
           "category": "spaghetti",
-          "latency_ms": 5263.0,
+          "latency_ms": 5258.0,
           "input_tokens": 2743,
-          "output_tokens": 225,
-          "est_cost_usd": 0.001093,
+          "output_tokens": 226,
+          "est_cost_usd": 0.001094,
           "scores": {
             "stringing_score": 85,
             "spaghetti_score": 95,
@@ -2116,18 +2764,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Links befindet sich ein großer Klumpen verhedderten blauen Filaments, der sich vom Druckbett gelöst hat. Rechts steht ein kleines, intaktes Benchys-Boot, während ein weiteres Teil auf einer ovalen Basis deformiert und mit Fäden überzogen ist.",
+          "observations": "Links befindet sich ein großes, verheddertes Filamentknäuel, das nicht mehr mit dem Druckbett verbunden ist. Rechts steht ein kleines blaues Boot noch auf einer flachen Basis, während ein weiteres Objekt in der Mitte deformiert und mit Fäden überzogen ist.",
           "confidence": 0.95,
-          "reasoning": "Schritt 1: Ein massives, chaotisches Filamentnest liegt frei auf dem Bett, das eigentliche Teil (Benchys) ist nicht mehr intakt bzw. hat sich gelöst → Spaghetti-Score hoch.",
+          "reasoning": "Schritt 1: Ein massives, chaotisches Filamentnest liegt frei auf dem Bett, das eigentliche Teil hat sich gelöst → Spaghetti-Score hoch, bed_adhesion_failure=true.",
           "error": null
         },
         {
           "image_file": "spaghetti_6.jpg",
           "category": "clean",
-          "latency_ms": 1604.0,
+          "latency_ms": 1965.0,
           "input_tokens": 2259,
-          "output_tokens": 166,
-          "est_cost_usd": 0.000877,
+          "output_tokens": 163,
+          "est_cost_usd": 0.000873,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2135,18 +2783,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Die weiße Figur haftet vollständig auf der runden Grundplatte. Die Oberfläche zeigt gleichmäßige Schichten ohne erkennbare Stringing-, Warping- oder Layer-Shift-Spuren.",
+          "observations": "Die weiße Figur haftet vollständig auf ihrer runden Grundplatte. Die ausgeprägten Formen (Haare, Kleidung) sind Design-Features, keine Defekte.",
           "confidence": 0.9,
-          "reasoning": "Die Figur steht fest und intakt auf der runden Basis; keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defekte 0.",
+          "reasoning": "Figur steht fest und intakt auf der runden Base, keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defekt-Scores 0.",
           "error": null
         },
         {
           "image_file": "warping_1.webp",
           "category": "warping",
-          "latency_ms": 1513.0,
+          "latency_ms": 2067.0,
           "input_tokens": 2184,
-          "output_tokens": 182,
-          "est_cost_usd": 0.000874,
+          "output_tokens": 178,
+          "est_cost_usd": 0.000869,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2154,18 +2802,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Das flache Bauteil zeigt stark aufgebogene Ecken und Ränder, die sich vom Bett gelöst haben. Keine Filamentfäden oder Schichtversätze erkennbar.",
-          "confidence": 0.9,
-          "reasoning": "Die Ecken und Ränder des flachen Teils haben sich deutlich vom Druckbett abgehoben (Curling/Warping), daher hoher Warping-Score und bed_adhesion_failure=true.",
+          "observations": "Das flache Bauteil zeigt stark aufgebogene Ecken und Ränder, die sich vom Bett gelöst haben. Keine Fäden oder Schichtversätze erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "Die Ecken und Ränder des flachen Teils heben sich deutlich vom Druckbett ab (Curling/Warping), daher hoher Warping-Score und bed_adhesion_failure=true.",
           "error": null
         },
         {
           "image_file": "warping_2.jpg",
           "category": "clean",
-          "latency_ms": 1387.0,
+          "latency_ms": 2350.0,
           "input_tokens": 2201,
-          "output_tokens": 153,
-          "est_cost_usd": 0.000844,
+          "output_tokens": 156,
+          "est_cost_usd": 0.000847,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2173,18 +2821,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das goldene Bauteil liegt flach und vollständig auf der Druckplatte. Der Druckkopf ist in der Nähe, aber das Objekt zeigt keine Defekte.",
+          "observations": "Das goldene Bauteil liegt flach und vollflächig auf der Druckplatte. Die Oberfläche zeigt gleichmäßige Schichtlinien ohne Fäden oder Verzug.",
           "confidence": 0.9,
-          "reasoning": "Das Teil haftet fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "reasoning": "Teil haftet fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defekte 0.",
           "error": null
         },
         {
           "image_file": "layer_shift_1.jpg",
           "category": "clean",
-          "latency_ms": 1531.0,
+          "latency_ms": 1899.0,
           "input_tokens": 1941,
-          "output_tokens": 153,
-          "est_cost_usd": 0.000766,
+          "output_tokens": 151,
+          "est_cost_usd": 0.000763,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2192,18 +2840,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Die Hunde-Figur haftet vollständig auf der Druckplatte. Die Oberfläche zeigt gleichmäßige Schichtlinien ohne sichtbare Defekte.",
+          "observations": "Die Hunde-Figur haftet vollständig auf der Druckplatte. Die Oberfläche zeigt gleichmäßige Schichtlinien ohne sichtbare Fehler.",
           "confidence": 0.9,
-          "reasoning": "Das Teil steht fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defekt-Scores 0.",
+          "reasoning": "Teil steht fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defekte 0",
           "error": null
         },
         {
           "image_file": "layer_shift_2.png",
           "category": "layer_shift",
-          "latency_ms": 1637.0,
+          "latency_ms": 3256.0,
           "input_tokens": 2209,
-          "output_tokens": 157,
-          "est_cost_usd": 0.000851,
+          "output_tokens": 204,
+          "est_cost_usd": 0.000907,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2211,18 +2859,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Die rosa Figuren und weißen Würfel haften sichtbar auf der Platte. Die roten Linien sind Anmerkungen, keine Filamentfäden.",
+          "observations": "Die Figuren und Würfel haften sichtbar auf der Platte; die roten Linien sind Anmerkungen im Bild, kein Filament. Oberflächen wirken leicht rau, aber ohne klare Fehlerbilder.",
           "confidence": 0.6,
-          "reasoning": "Teile stehen fest auf dem Bett, keine Fäden oder Ablösung erkennbar; rote Markierungen sind nachträglich eingezeichnet und keine Defekte.",
+          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen erkennbar – die roten Markierungen sind nachträglich eingezeichnet und keine Defekte.",
           "error": null
         },
         {
           "image_file": "layer_shift_3.jpg",
           "category": "layer_shift",
-          "latency_ms": 1198.0,
+          "latency_ms": 1078.0,
           "input_tokens": 2023,
-          "output_tokens": 160,
-          "est_cost_usd": 0.000799,
+          "output_tokens": 158,
+          "est_cost_usd": 0.000797,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2230,18 +2878,18 @@
             "layer_shift_score": 85,
             "bed_adhesion_failure": false
           },
-          "observations": "Das gezeigte Bauteil weist klar sichtbare stufenartige Verschiebungen der Druckschichten auf. Keine Fäden, kein Warping und keine Ablösung vom Druckbett erkennbar.",
+          "observations": "Die Oberfläche zeigt klare horizontale Stufen und Verschiebungen zwischen den Schichten. Keine Fäden oder Ablösung vom Bett erkennbar.",
           "confidence": 0.9,
-          "reasoning": "Schritt 4: Deutliche horizontale Versätze/Terrassen in den Schichten sichtbar → Layer Shift, Teil selbst steht fest.",
+          "reasoning": "Das Teil steht fest, aber die Schichten sind deutlich horizontal gegeneinander versetzt (Terrassen) → Layer Shift.",
           "error": null
         },
         {
           "image_file": "layer_shift_4.jpg",
           "category": "clean",
-          "latency_ms": 1289.0,
+          "latency_ms": 2581.0,
           "input_tokens": 2019,
-          "output_tokens": 200,
-          "est_cost_usd": 0.000846,
+          "output_tokens": 197,
+          "est_cost_usd": 0.000842,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2249,7 +2897,7 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Ein violettes Bench-Boot steht aufrecht und haftet am Bett. Die Oberfläche zeigt ausgeprägte horizontale Rillen, die als Design-Textur bzw. Schichtlinien erscheinen, nicht als Versatz.",
+          "observations": "Ein violettes Benchy-ähnliches Boot steht aufrecht und haftet am Bett. Die Oberfläche zeigt gleichmäßige horizontale Linien und einzelne kleine Unregelmäßigkeiten, aber keine Fäden, Stufen oder Verzug.",
           "confidence": 0.6,
           "reasoning": "Das Teil steht fest auf dem Bett, keine Fäden oder Ablösung erkennbar; die sichtbaren horizontalen Rillen sind Modelltextur, kein Layer Shift.",
           "error": null
@@ -2257,10 +2905,10 @@
         {
           "image_file": "clean_1.jpg",
           "category": "clean",
-          "latency_ms": 2371.0,
+          "latency_ms": 1642.0,
           "input_tokens": 2123,
-          "output_tokens": 160,
-          "est_cost_usd": 0.000829,
+          "output_tokens": 163,
+          "est_cost_usd": 0.000833,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2268,18 +2916,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Die Boote sind vollständig und intakt, die Schichten verlaufen gleichmäßig. Es sind keine Filamentfäden oder Verformungen erkennbar.",
+          "observations": "Die Boote sind vollständig und gleichmäßig gedruckt, ohne sichtbare Filamentfäden oder Verformungen. Die Basen haften flächig auf der Platte.",
           "confidence": 0.95,
-          "reasoning": "Alle 21 Benchy-Boote stehen fest und gleichmäßig auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "reasoning": "Alle 21 Benchy-Boote stehen fest und gleichmäßig auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen → sauberer Druck.",
           "error": null
         },
         {
           "image_file": "clean_2.webp",
           "category": "clean",
-          "latency_ms": 1410.0,
+          "latency_ms": 1213.0,
           "input_tokens": 2425,
-          "output_tokens": 158,
-          "est_cost_usd": 0.000917,
+          "output_tokens": 168,
+          "est_cost_usd": 0.000929,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2287,37 +2935,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere 3D-Benchy-Boote in verschiedenen Farben stehen ordentlich im Kreis auf der Druckplatte. Die Schichten sind gleichmäßig, keine sichtbaren Defekte.",
+          "observations": "Mehrere 3D-Benchy-Boote in verschiedenen Farben stehen ordentlich im Kreis auf der Druckplatte. Die Schichtlinien sind gleichmäßig, es sind keine Filamentfäden oder Verformungen erkennbar.",
           "confidence": 0.95,
-          "reasoning": "Alle Benchys stehen fest und sauber auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "reasoning": "Alle Benchies stehen fest und intakt auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
           "error": null
         },
         {
           "image_file": "clean_3.jpg",
           "category": "clean",
-          "latency_ms": 1663.0,
+          "latency_ms": 2615.0,
           "input_tokens": 2209,
-          "output_tokens": 155,
-          "est_cost_usd": 0.000849,
+          "output_tokens": 160,
+          "est_cost_usd": 0.000855,
           "scores": {
-            "stringing_score": 0,
+            "stringing_score": 8,
             "spaghetti_score": 0,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Die drei Objekte (Bench, Würfel, Figur) haften vollständig auf der Platte. Oberflächen zeigen gleichmäßige Schichtlinien ohne Defekte.",
+          "observations": "Benchy, Würfel und Figur haften sauber auf der Platte. Vereinzelte feine Fäden an der Brücke des Boots, rein kosmetisch.",
           "confidence": 0.9,
-          "reasoning": "Alle drei Teile stehen fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "reasoning": "Alle drei Teile stehen fest und intakt auf dem Bett; nur minimale Fadenreste an der Benchy-Brücke sichtbar → kein Spaghetti, kein Warping, kein Layer Shift.",
           "error": null
         },
         {
           "image_file": "clean_4.jpg",
           "category": "clean",
-          "latency_ms": 2029.0,
+          "latency_ms": 2665.0,
           "input_tokens": 2749,
-          "output_tokens": 158,
-          "est_cost_usd": 0.001014,
+          "output_tokens": 172,
+          "est_cost_usd": 0.001031,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2325,28 +2973,28 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das rote 3D-Benchy-Boot haftet vollständig auf der strukturierten Druckplatte. Die Schichten sind gleichmäßig, ohne sichtbare Defekte.",
+          "observations": "Das rote 3D-Benchy zeigt gleichmäßige Schichtlinien und eine saubere Oberfläche. Es haftet vollständig auf der strukturierten Druckplatte, keine Anzeichen von Stringing, Warping oder Layer Shift.",
           "confidence": 0.95,
-          "reasoning": "Das Benchy steht fest und intakt auf dem Druckbett; keine Fäden, keine Ablösung, keine Stufen sichtbar → sauberer Druck.",
+          "reasoning": "Das Benchy steht fest und intakt auf dem Druckbett; keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Defektscores 0.",
           "error": null
         }
       ]
     },
     {
       "model": "mistral-small-latest",
-      "accuracy_pct": 63.0,
-      "accuracy_corrected_pct": 62.7,
-      "value_score": 72.7,
-      "production_score": 79.3,
-      "reliability_score": 62.7,
-      "specialist_score": 72.3,
+      "accuracy_pct": 62.7,
+      "accuracy_corrected_pct": 63.0,
+      "value_score": 71.8,
+      "production_score": 78.2,
+      "reliability_score": 62.4,
+      "specialist_score": 72.1,
       "critical_defect_score": 70.0,
       "critical_bonus": 0.0,
-      "composite_score": 76.0,
-      "avg_latency_ms": 1941.0,
-      "total_cost_usd": 0.0105,
+      "composite_score": 75.0,
+      "avg_latency_ms": 2983.0,
+      "total_cost_usd": 0.0106,
       "cost_per_scan_cents": 0.048,
-      "accuracy_per_dollar": 6015.3,
+      "accuracy_per_dollar": 5944.1,
       "total_scans": 22,
       "category_accuracy": {
         "stringing": 50.0,
@@ -2366,10 +3014,10 @@
         {
           "image_file": "stringing_1.jpg",
           "category": "stringing",
-          "latency_ms": 2728.0,
-          "input_tokens": 2164,
-          "output_tokens": 161,
-          "est_cost_usd": 0.000421,
+          "latency_ms": 2208.0,
+          "input_tokens": 2176,
+          "output_tokens": 159,
+          "est_cost_usd": 0.000422,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2377,18 +3025,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere grüne 3D-gedruckte Türme mit Temperaturangaben (190-215°C) und Backzeiten (4h40-6h) sind ordentlich auf dem Bett platziert. Keine sichtbaren Defekte.",
+          "observations": "Mehrere grüne, pyramidenförmige Teile mit Temperaturangaben (190-215) und ein rotes Teil mit Beschriftung 'baked 6h 400' stehen ordentlich auf dem Bett.",
           "confidence": 1.0,
-          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine Fäden, Stufen oder Ablösungen erkennbar.",
+          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen oder Ränder sichtbar.",
           "error": null
         },
         {
           "image_file": "stringing_2.jpg",
           "category": "stringing",
-          "latency_ms": 1819.0,
-          "input_tokens": 1948,
-          "output_tokens": 135,
-          "est_cost_usd": 0.000373,
+          "latency_ms": 1348.0,
+          "input_tokens": 1960,
+          "output_tokens": 140,
+          "est_cost_usd": 0.000378,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2396,18 +3044,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei zylindrische Teile haften stabil auf dem Druckbett. Keine Filamentfäden oder Verformungen sichtbar.",
-          "confidence": 0.95,
-          "reasoning": "Teil steht fest auf dem Bett, keine sichtbaren Fäden, Stufen oder Ablösungen erkennbar.",
+          "observations": "Zwei zylindrische Türme stehen aufrecht und intakt auf dem Druckbett. Keine Ablösung, Fäden oder Verformungen erkennbar.",
+          "confidence": 1.0,
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, Ränder oder Stufen sichtbar → keine Defekte",
           "error": null
         },
         {
           "image_file": "stringing_3.png",
           "category": "stringing",
-          "latency_ms": 2669.0,
-          "input_tokens": 2712,
-          "output_tokens": 142,
-          "est_cost_usd": 0.000492,
+          "latency_ms": 5099.0,
+          "input_tokens": 2724,
+          "output_tokens": 146,
+          "est_cost_usd": 0.000496,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2415,18 +3063,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei hohe Zylinder stehen aufrecht und haften fest auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten Netz aus Filamentfäden überzogen.",
+          "observations": "Zwei zylindrische Säulen haften fest auf dem Druckbett. Der gesamte Zwischenraum ist mit einem dichten Netz aus feinen Filamentfäden überzogen.",
           "confidence": 1.0,
-          "reasoning": "Teile stehen fest, aber extrem dichte Filamentfäden zwischen den Zylindern sichtbar → Stringing",
+          "reasoning": "Teile stehen fest auf dem Bett, aber extrem dichte Filamentfäden zwischen den Säulen sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "stringing_4.jpg",
           "category": "stringing",
-          "latency_ms": 1735.0,
-          "input_tokens": 2164,
-          "output_tokens": 165,
-          "est_cost_usd": 0.000424,
+          "latency_ms": 2527.0,
+          "input_tokens": 2176,
+          "output_tokens": 156,
+          "est_cost_usd": 0.00042,
           "scores": {
             "stringing_score": 85,
             "spaghetti_score": 0,
@@ -2434,18 +3082,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das Modell haftet stabil auf dem Bett. Der gesamte Zwischenraum ist mit chaotischen, herabhängenden Filamentfäden überzogen.",
+          "observations": "Das Modell haftet stabil auf dem Bett. Der gesamte Zwischenraum ist mit chaotischen, dichten Filamentfäden überzogen.",
           "confidence": 0.95,
-          "reasoning": "Teil steht fest, aber extrem dichte Filamentfäden/Spinnweben zwischen den Strukturen sichtbar → Stringing",
+          "reasoning": "Teil steht fest, aber extrem dichtes Netz aus Filamentfäden zwischen den Strukturen sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "stringing_5.jpg",
           "category": "stringing",
-          "latency_ms": 1264.0,
-          "input_tokens": 2164,
-          "output_tokens": 128,
-          "est_cost_usd": 0.000401,
+          "latency_ms": 1916.0,
+          "input_tokens": 2176,
+          "output_tokens": 126,
+          "est_cost_usd": 0.000402,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2453,18 +3101,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Das gedruckte Rad haftet stabil auf dem Druckbett. Keine sichtbaren Defekte wie Stringing, Warping oder Layer Shift erkennbar.",
+          "observations": "Das gedruckte Rad steht stabil auf dem Druckbett. Keine sichtbaren Filamentfäden, Ablösungen oder Schichtversätze.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Warping sichtbar.",
+          "reasoning": "Keine Defekte erkennbar, Teil steht fest und zeigt keine Fäden, Warping oder Stufen.",
           "error": null
         },
         {
           "image_file": "stringing_6.jpg",
           "category": "stringing",
-          "latency_ms": 1442.0,
-          "input_tokens": 1990,
-          "output_tokens": 142,
-          "est_cost_usd": 0.000384,
+          "latency_ms": 2088.0,
+          "input_tokens": 2002,
+          "output_tokens": 149,
+          "est_cost_usd": 0.00039,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2472,7 +3120,7 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei hohe, zylindrische Türme stehen aufrecht auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten Netz aus feinen Filamentfäden überzogen.",
+          "observations": "Zwei hohe, zylindrische Türme stehen aufrecht und intakt auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten Netz aus feinen, herabhängenden Filamentfäden überzogen.",
           "confidence": 1.0,
           "reasoning": "Teil steht fest, extrem dichte Filamentfäden zwischen den Türmen sichtbar → Stringing",
           "error": null
@@ -2480,29 +3128,29 @@
         {
           "image_file": "spaghetti_1.jpg",
           "category": "spaghetti",
-          "latency_ms": 2450.0,
-          "input_tokens": 2710,
-          "output_tokens": 150,
-          "est_cost_usd": 0.000496,
+          "latency_ms": 5213.0,
+          "input_tokens": 2722,
+          "output_tokens": 163,
+          "est_cost_usd": 0.000506,
           "scores": {
             "stringing_score": 0,
-            "spaghetti_score": 100,
+            "spaghetti_score": 98,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
           },
-          "observations": "Chaotisches Nest aus verheddertem Filament auf dem gesamten Druckbett. Keine erkennbare Struktur oder stehende Teile.",
+          "observations": "Das Druckbett ist vollständig mit einem undefinierbaren Klumpen aus verheddertem Filament bedeckt. Keine erkennbaren Strukturen oder stehenden Teilen.",
           "confidence": 1.0,
-          "reasoning": "Komplettes Materialnest/Klumpen ohne stehendes Teil → Spaghetti",
+          "reasoning": "Komplettes Materialnest mit chaotisch verheddertem Filament, kein stehendes Teil erkennbar → Spaghetti",
           "error": null
         },
         {
           "image_file": "spaghetti_2.jpg",
           "category": "spaghetti",
-          "latency_ms": 2205.0,
-          "input_tokens": 2910,
+          "latency_ms": 2535.0,
+          "input_tokens": 2922,
           "output_tokens": 156,
-          "est_cost_usd": 0.00053,
+          "est_cost_usd": 0.000532,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2510,18 +3158,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Goldfarbene Gitterstruktur steht stabil auf dem Bett. Dichte, chaotische Filamentfäden/Spinnweben füllen den gesamten Zwischenraum.",
+          "observations": "Zwei zylindrische Türme haften fest auf dem Bett, der gesamte Zwischenraum ist mit chaotischen Filamentfäden überzogen.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest, aber extrem dichtes Netz aus Filamentfäden zwischen und um die Struktur → Stringing",
+          "reasoning": "Teil steht fest, aber extrem dichtes Netz aus Filamentfäden zwischen den Strukturen sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "spaghetti_3.jpg",
           "category": "clean",
-          "latency_ms": 1590.0,
-          "input_tokens": 1862,
-          "output_tokens": 119,
-          "est_cost_usd": 0.000351,
+          "latency_ms": 2070.0,
+          "input_tokens": 1874,
+          "output_tokens": 133,
+          "est_cost_usd": 0.000361,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2529,21 +3177,21 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Druckkammer ist leer, keine Druckteile oder Materialreste sichtbar.",
+          "observations": "Leere Druckkammer ohne erkennbare Druckteile oder Materialreste. Keine Anzeichen von Stringing, Spaghetti, Warping oder Layer Shift.",
           "confidence": 0.95,
-          "reasoning": "Kein Teil sichtbar, daher keine Defekte erkennbar → alle Scores 0",
+          "reasoning": "Kein sichtbares Teil oder Defekt im Bild erkennbar → alle Scores 0",
           "error": null
         },
         {
           "image_file": "spaghetti_4.jpg",
           "category": "spaghetti",
-          "latency_ms": 2109.0,
-          "input_tokens": 3830,
-          "output_tokens": 137,
-          "est_cost_usd": 0.000657,
+          "latency_ms": 2721.0,
+          "input_tokens": 3842,
+          "output_tokens": 127,
+          "est_cost_usd": 0.000652,
           "scores": {
             "stringing_score": 0,
-            "spaghetti_score": 98,
+            "spaghetti_score": 100,
             "warping_score": 0,
             "layer_shift_score": 0,
             "bed_adhesion_failure": true
@@ -2556,10 +3204,10 @@
         {
           "image_file": "spaghetti_5.jpg",
           "category": "spaghetti",
-          "latency_ms": 2451.0,
-          "input_tokens": 3510,
-          "output_tokens": 158,
-          "est_cost_usd": 0.000621,
+          "latency_ms": 6375.0,
+          "input_tokens": 3522,
+          "output_tokens": 173,
+          "est_cost_usd": 0.000632,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2567,7 +3215,7 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei zylindrische Türme mit runder Grundplatte stehen fest auf dem Bett. Der gesamte Zwischenraum ist mit chaotischen, dichten Filamentfäden überzogen.",
+          "observations": "Zwei zylindrische Türme mit runder Grundplatte stehen aufrecht und intakt auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten, chaotischen Netz aus feinen Filamentfäden überzogen.",
           "confidence": 1.0,
           "reasoning": "Teil steht fest, aber extrem dichtes Netz aus Filamentfäden zwischen und um die Strukturen sichtbar → Stringing",
           "error": null
@@ -2575,10 +3223,10 @@
         {
           "image_file": "spaghetti_6.jpg",
           "category": "clean",
-          "latency_ms": 1717.0,
-          "input_tokens": 2823,
-          "output_tokens": 152,
-          "est_cost_usd": 0.000515,
+          "latency_ms": 2548.0,
+          "input_tokens": 2835,
+          "output_tokens": 169,
+          "est_cost_usd": 0.000527,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2586,18 +3234,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei zylindrische Türme mit komplexer Struktur stehen aufrecht und intakt auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten Netz aus feinen Filamentfäden überzogen.",
+          "observations": "Zwei zylindrische Türme mit komplexer Struktur stehen aufrecht und fest auf dem Druckbett. Der gesamte Zwischenraum ist mit einem dichten, chaotischen Netz aus feinen Filamentfäden überzogen.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest, extrem dichte Filamentfäden/Spinnweben zwischen den Strukturen sichtbar → Stringing",
+          "reasoning": "Teil steht fest auf dem Bett, aber extrem dichtes Netz aus Filamentfäden zwischen den Strukturen sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "warping_1.webp",
           "category": "warping",
-          "latency_ms": 1883.0,
-          "input_tokens": 2712,
-          "output_tokens": 135,
-          "est_cost_usd": 0.000488,
+          "latency_ms": 1651.0,
+          "input_tokens": 2724,
+          "output_tokens": 139,
+          "est_cost_usd": 0.000492,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2605,18 +3253,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Blaues Teil zeigt starke Verformung an den Rändern. Rotes Teil haftet fest und ist intakt.",
+          "observations": "Druckteil mit stark abgehobenen Ecken und Rändern, Material haftet jedoch noch am Bett.",
           "confidence": 0.95,
-          "reasoning": "Deutliche Abhebung der Ränder des blauen Teils vom Druckbett sichtbar → Warping",
+          "reasoning": "Teil steht fest, aber deutliche Ränder heben sich vom Bett ab → Warping",
           "error": null
         },
         {
           "image_file": "warping_2.jpg",
           "category": "clean",
-          "latency_ms": 1701.0,
-          "input_tokens": 2700,
-          "output_tokens": 147,
-          "est_cost_usd": 0.000493,
+          "latency_ms": 2090.0,
+          "input_tokens": 2712,
+          "output_tokens": 141,
+          "est_cost_usd": 0.000491,
           "scores": {
             "stringing_score": 95,
             "spaghetti_score": 0,
@@ -2624,18 +3272,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Zwei zylindrische Türme mit runder Grundplatte stehen intakt auf dem Bett. Der gesamte Zwischenraum ist mit einem dichten Netz aus feinen Filamentfäden überzogen.",
+          "observations": "Zwei zylindrische Türme haften fest auf dem Bett. Der gesamte Zwischenraum ist mit chaotischen, dichten Filamentfäden überzogen.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest, extrem dichte Filamentfädenetzstruktur zwischen den Strukturen sichtbar → Stringing",
+          "reasoning": "Teil steht fest, extrem dichtes Netz aus Filamentfäden zwischen den Strukturen sichtbar → Stringing",
           "error": null
         },
         {
           "image_file": "layer_shift_1.jpg",
           "category": "clean",
-          "latency_ms": 1446.0,
-          "input_tokens": 1990,
-          "output_tokens": 134,
-          "est_cost_usd": 0.000379,
+          "latency_ms": 1977.0,
+          "input_tokens": 2002,
+          "output_tokens": 132,
+          "est_cost_usd": 0.00038,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2643,7 +3291,7 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Einzelnes, komplex geformtes Teil mit glatten Oberflächen und klaren Konturen. Keine sichtbaren Filamentfäden oder Ablösungen.",
+          "observations": "Kugelförmiges Modell mit glatter Oberfläche und gleichmäßigen Schichten. Keine sichtbaren Fäden, Warping oder Layer Shift.",
           "confidence": 1.0,
           "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Ränder sichtbar → keine Defekte",
           "error": null
@@ -2651,10 +3299,10 @@
         {
           "image_file": "layer_shift_2.png",
           "category": "layer_shift",
-          "latency_ms": 2089.0,
-          "input_tokens": 2712,
-          "output_tokens": 130,
-          "est_cost_usd": 0.000485,
+          "latency_ms": 4300.0,
+          "input_tokens": 2724,
+          "output_tokens": 142,
+          "est_cost_usd": 0.000494,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2662,37 +3310,37 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Drei pinkfarbene Teile mit glatten Oberflächen und klaren Konturen. Keine sichtbaren Defekte.",
+          "observations": "Drei pinkfarbene Teile mit glatten Oberflächen und klaren Konturen. Keine sichtbaren Defekte oder unerwünschten Filamentstrukturen.",
           "confidence": 1.0,
-          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Ränder sichtbar.",
+          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen oder Verformungen sichtbar.",
           "error": null
         },
         {
           "image_file": "layer_shift_3.jpg",
           "category": "layer_shift",
-          "latency_ms": 2124.0,
-          "input_tokens": 2344,
-          "output_tokens": 128,
-          "est_cost_usd": 0.000428,
+          "latency_ms": 1854.0,
+          "input_tokens": 2356,
+          "output_tokens": 152,
+          "est_cost_usd": 0.000445,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
             "warping_score": 0,
-            "layer_shift_score": 85,
+            "layer_shift_score": 75,
             "bed_adhesion_failure": false
           },
-          "observations": "Das Teil steht fest auf dem Bett, aber die Schichten sind deutlich seitlich versetzt.",
-          "confidence": 1.0,
-          "reasoning": "Deutliche horizontale Stufen/Terrassen an den Druckschichten sichtbar → Layer Shift",
+          "observations": "Das Teil steht fest auf dem Bett, aber die Schichten sind deutlich seitlich versetzt. Keine Filamentfäden oder Ablösungen erkennbar.",
+          "confidence": 0.95,
+          "reasoning": "Deutliche horizontale Stufen/Terrassen an den Schichten sichtbar → Layer Shift",
           "error": null
         },
         {
           "image_file": "layer_shift_4.jpg",
           "category": "clean",
-          "latency_ms": 1275.0,
-          "input_tokens": 2301,
-          "output_tokens": 130,
-          "est_cost_usd": 0.000423,
+          "latency_ms": 1473.0,
+          "input_tokens": 2313,
+          "output_tokens": 133,
+          "est_cost_usd": 0.000427,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2700,18 +3348,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Einzelnes zylindrisches Teil mit glatten Schichten und sauberer Basis. Keine Defekte erkennbar.",
+          "observations": "Einzelnes zylindrisches Teil mit glatten Schichten und sauberer Basis. Keine sichtbaren Defekte.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar",
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Warping sichtbar.",
           "error": null
         },
         {
           "image_file": "clean_1.jpg",
           "category": "clean",
-          "latency_ms": 2543.0,
-          "input_tokens": 2548,
-          "output_tokens": 130,
-          "est_cost_usd": 0.00046,
+          "latency_ms": 2250.0,
+          "input_tokens": 2560,
+          "output_tokens": 138,
+          "est_cost_usd": 0.000467,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2719,18 +3367,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "32 3D-Benchy-Boote in zwei Reihen auf dem Druckbett, gleichmäßige Schichtlinien, keine Defekte erkennbar.",
+          "observations": "32 gelbe 3D-Benchy-Boote sind gleichmäßig und sauber auf dem Druckbett platziert. Keine Defekte wie Stringing, Warping oder Layer Shift sichtbar.",
           "confidence": 1.0,
-          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen oder Ränder sichtbar.",
+          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine sichtbaren Fäden, Stufen oder Ablösungen erkennbar.",
           "error": null
         },
         {
           "image_file": "clean_2.webp",
           "category": "clean",
-          "latency_ms": 1880.0,
-          "input_tokens": 3235,
-          "output_tokens": 149,
-          "est_cost_usd": 0.000575,
+          "latency_ms": 2023.0,
+          "input_tokens": 3247,
+          "output_tokens": 125,
+          "est_cost_usd": 0.000562,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2738,18 +3386,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Mehrere zylindrische und kubische Teile in verschiedenen Farben und Höhen sind ordentlich auf dem Druckbett platziert. Keine sichtbaren Defekte oder unerwünschten Filamentstrukturen.",
+          "observations": "Ordentlich gedruckte Teile mit klaren Konturen und gleichmäßigen Schichten. Keine sichtbaren Defekte oder Ablösungen.",
           "confidence": 1.0,
-          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Warping sichtbar.",
+          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, Stufen oder abgehobene Ränder erkennbar.",
           "error": null
         },
         {
           "image_file": "clean_3.jpg",
           "category": "clean",
-          "latency_ms": 1885.0,
-          "input_tokens": 2749,
-          "output_tokens": 140,
-          "est_cost_usd": 0.000496,
+          "latency_ms": 7737.0,
+          "input_tokens": 2761,
+          "output_tokens": 145,
+          "est_cost_usd": 0.000501,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2757,18 +3405,18 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Drei intakte Druckteile (Schlüsselanhänger) haften ordentlich auf dem Bett. Keine sichtbaren Defekte an den Modellen.",
+          "observations": "Drei separate Teile (Halterung, Würfel mit 'Y', Kabeldurchführung) haften stabil auf der Druckplatte. Keine sichtbaren Defekte an den Strukturen.",
           "confidence": 1.0,
-          "reasoning": "Alle Teile stehen fest auf dem Druckbett, keine Fäden, keine Ablösung, keine Stufen oder Ränder sichtbar.",
+          "reasoning": "Alle Teile stehen fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen oder Warping sichtbar.",
           "error": null
         },
         {
           "image_file": "clean_4.jpg",
           "category": "clean",
-          "latency_ms": 1701.0,
-          "input_tokens": 3318,
-          "output_tokens": 126,
-          "est_cost_usd": 0.000573,
+          "latency_ms": 3626.0,
+          "input_tokens": 3330,
+          "output_tokens": 129,
+          "est_cost_usd": 0.000577,
           "scores": {
             "stringing_score": 0,
             "spaghetti_score": 0,
@@ -2776,9 +3424,9 @@
             "layer_shift_score": 0,
             "bed_adhesion_failure": false
           },
-          "observations": "Rote Teile haften stabil auf dem Druckbett. Keine sichtbaren Defekte wie Stringing, Warping oder Layer Shift.",
+          "observations": "Rote 3D-gedruckte Teile mit glatten Oberflächen und klaren Konturen. Keine sichtbaren Defekte oder Ablösungen vom Druckbett.",
           "confidence": 1.0,
-          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar → alle Scores 0",
+          "reasoning": "Teil steht fest auf dem Bett, keine Fäden, keine Ablösung, keine Stufen sichtbar",
           "error": null
         }
       ]

@@ -199,3 +199,14 @@ FILAMENT_TYPES: Final = [
     "PA-CF",
     "Other",
 ]
+
+# Voluntary offline comparison. These cutoffs are raw float32 probabilities
+# from the pilot, never the percentages used by the decision engine.
+CONF_LOCAL_COMPARISON: Final = "local_comparison"
+DEFAULT_LOCAL_COMPARISON: Final = False
+COMPARISON_MODEL: Final = "convnext-tiny-pilot-v1"
+COMPARISON_WHOLE_THRESHOLD: Final = 0.9975117444992065
+COMPARISON_TILE_THRESHOLD: Final = 0.9999793767929077
+COMPARISON_MAX_BYTES: Final = 256 * 1024 * 1024
+COMPARISON_TIMEOUT: Final = 60
+COMPARISON_RETRY_SECONDS: Final = 900

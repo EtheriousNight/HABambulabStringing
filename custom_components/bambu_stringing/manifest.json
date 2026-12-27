@@ -3,11 +3,11 @@
   "name": "Bambu Lab Stringing Detection",
   "codeowners": ["@EtheriousNight"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["http"],
   "after_dependencies": ["camera"],
   "documentation": "https://github.com/EtheriousNight/HABambulabStringing",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/EtheriousNight/HABambulabStringing/issues",
-  "requirements": ["pillow>=10.0.0"],
-  "version": "0.9.0"
+  "requirements": ["pillow>=10.0.0", "numpy>=2.0.0"],
+  "version": "0.10.0"
 }

@@ -151,6 +151,40 @@ class ApiCallsSensor(_PipelineSensor):
         }
 
 
+class ComparisonSensor(_PipelineSensor):
+    """Count of private samples, plus the two most recent paired results."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:image-multiple"
+
+    def __init__(self, runtime: PrinterRuntime) -> None:
+        super().__init__(runtime, key="comparison_samples", translation_key="comparison_samples")
+
+    @property
+    def available(self) -> bool:
+        return self.runtime.comparison is not None
+
+    @property
+    def native_value(self) -> int | None:
+        monitor = self.runtime.comparison
+        return monitor.count if monitor else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        monitor = self.runtime.comparison
+        if monitor is None:
+            return {}
+        local = monitor.last_local
+        return {
+            "status": monitor.status,
+            "dropped": monitor.dropped,
+            "local_detected": local.detected if local else None,
+            "local_whole": local.whole if local else None,
+            "local_tiles": local.tiles if local else None,
+            "remote_spaghetti_score": monitor.last_remote.spaghetti if monitor.last_remote else None,
+        }
+
+
 class DetectedEventsSensor(_PipelineSensor):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
@@ -290,5 +324,6 @@ async def async_setup_entry(
             DetectedEventsSensor(runtime),
             LastCheckSensor(runtime),
             BenchmarkModelSensor(runtime),
+            *([ComparisonSensor(runtime)] if runtime.comparison is not None else []),
         ]
     )

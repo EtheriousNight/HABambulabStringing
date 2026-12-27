@@ -24,6 +24,7 @@ from .const import (
     CONF_ENSEMBLE_ENABLED,
     CONF_FILAMENT_TYPE,
     CONF_LAYER_SHIFT_THRESHOLD,
+    CONF_LOCAL_COMPARISON,
     CONF_MANUAL_CONTEXT,
     CONF_MJPEG_URL,
     CONF_MIN_CONFIDENCE,
@@ -55,6 +56,7 @@ from .const import (
     DEFAULT_DEEP_LINK_TEMPLATE,
     DEFAULT_ENSEMBLE_ENABLED,
     DEFAULT_FILAMENT_TYPE,
+    DEFAULT_LOCAL_COMPARISON,
     DEFAULT_MODEL,
     DEFAULT_NOTIFY_SERVICES,
     DEFAULT_NOZZLE_TEMP,
@@ -156,6 +158,9 @@ class BambuStringingConfigFlow(ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_BAMBU_DEVICE_ID: user_input.get(CONF_BAMBU_DEVICE_ID, ""),
                     CONF_MANUAL_CONTEXT: user_input.get(CONF_MANUAL_CONTEXT, ""),
+                    CONF_LOCAL_COMPARISON: user_input.get(
+                        CONF_LOCAL_COMPARISON, DEFAULT_LOCAL_COMPARISON
+                    ),
                 }
                 return self.async_create_entry(
                     title=user_input[CONF_NAME], data=data
@@ -190,6 +195,7 @@ class BambuStringingConfigFlow(ConfigFlow, domain=DOMAIN):
                     selector.DeviceSelectorConfig(integration="bambu_lab")
                 ),
                 vol.Optional(CONF_MANUAL_CONTEXT, default=""): str,
+                vol.Required(CONF_LOCAL_COMPARISON, default=DEFAULT_LOCAL_COMPARISON): bool,
             }
         )
         return self.async_show_form(
@@ -233,11 +239,11 @@ class BambuStringingOptionsFlow(OptionsFlow):
             elif available_models:
                 specialist_default = available_models[0]
         if user_input is not None:
-            # Leerer API-Key bedeutet "bestehenden Key behalten" – nicht als
-            # leeren Options-Wert speichern, damit get_value auf entry.data
-            # zurückfällt.
+            # Keep a previously rotated key when changing only comparison settings.
             if not user_input.get(CONF_API_KEY):
                 user_input.pop(CONF_API_KEY, None)
+                if entry.options.get(CONF_API_KEY):
+                    user_input[CONF_API_KEY] = entry.options[CONF_API_KEY]
             return self.async_create_entry(title="", data=user_input)
 
         schema = vol.Schema(
@@ -375,6 +381,10 @@ class BambuStringingOptionsFlow(OptionsFlow):
                     )
                 ),
                 vol.Required(
+                    CONF_LOCAL_COMPARISON,
+                    default=bool(get_value(entry, CONF_LOCAL_COMPARISON, DEFAULT_LOCAL_COMPARISON)),
+                ): bool,
+                vol.Required(
                     CONF_RETENTION_DAYS,
                     default=_int_range(MIN_RETENTION_DAYS, MAX_RETENTION_DAYS)(
                         get_value(entry, CONF_RETENTION_DAYS, DEFAULT_RETENTION_DAYS)
@@ -499,4 +509,12 @@ class BambuStringingOptionsFlow(OptionsFlow):
                 ): bool,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        download = ""
+        if get_value(entry, CONF_LOCAL_COMPARISON, DEFAULT_LOCAL_COMPARISON):
+            from .comparison_export import download_path
+
+            url = download_path(self.hass, entry.entry_id)
+            download = f"[↓ ZIP]({url})"
+        return self.async_show_form(
+            step_id="init", data_schema=schema, description_placeholders={"download": download}
+        )

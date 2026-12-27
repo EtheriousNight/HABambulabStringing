@@ -71,6 +71,7 @@ from .const import (
     CONF_ENSEMBLE_ENABLED,
     CONF_FILAMENT_TYPE,
     CONF_LAYER_SHIFT_THRESHOLD,
+    CONF_LOCAL_COMPARISON,
     CONF_MANUAL_CONTEXT,
     CONF_MIN_CONFIDENCE,
     CONF_MJPEG_URL,
@@ -105,6 +106,7 @@ from .const import (
     DEFAULT_ENSEMBLE_ENABLED,
     DEFAULT_FILAMENT_TYPE,
     DEFAULT_LAYER_SHIFT_THRESHOLD,
+    DEFAULT_LOCAL_COMPARISON,
     DEFAULT_MIN_CONFIDENCE,
     DEFAULT_MODEL,
     DEFAULT_NOTIFY_SERVICES,
@@ -144,6 +146,7 @@ from .const import (
     MIN_STRINGING_THRESHOLD,
     MIN_WARPING_THRESHOLD,
 )
+from .comparison import ComparisonMonitor, remove_collection
 from .core import archive as archive_mod
 from .core import image as image_mod
 from .core import mistral as mistral_mod
@@ -407,6 +410,16 @@ class PrinterRuntime:
         self._last_result: AnalysisResult | None = None
         self._last_error: str | None = None
         self._logged_gate_off = False
+        self.comparison: ComparisonMonitor | None = None
+        if self.opt(CONF_LOCAL_COMPARISON, DEFAULT_LOCAL_COMPARISON):
+            self.comparison = ComparisonMonitor(
+                hass, entry, self.archive.retention_days, self._publish_comparison
+            )
+
+    def _publish_comparison(self) -> None:
+        # Only notify entities. A background score must never advance the
+        # decision engine or change the timestamp of the last cloud check.
+        self.coordinator.async_set_updated_data(self.coordinator.data)
 
     # -- config ---------------------------------------------------------------
 
@@ -474,6 +487,10 @@ class PrinterRuntime:
             if device is not None and device.identifiers:
                 self.via_device = next(iter(device.identifiers))
         self._validate_gate_entity()
+        if self.comparison is not None:
+            self.comparison.start()
+        else:
+            await remove_collection(self.hass, self.entry.entry_id)
         # Background task: must not block HA's startup phase (a plain
         # hass.async_create_task keeps the bootstrap waiting forever).
         self._task = self.entry.async_create_background_task(
@@ -542,6 +559,8 @@ class PrinterRuntime:
             except (asyncio.CancelledError, Exception):  # noqa: BLE001
                 pass
             self._task = None
+        if self.comparison is not None:
+            await self.comparison.stop()
 
     # -- external triggers ------------------------------------------------------
 
@@ -600,22 +619,82 @@ class PrinterRuntime:
         domain, _, name = service.partition(".")
         if not domain or not name:
             raise HomeAssistantError(f"Ungültiger Service '{service}'")
-        if not self.hass.services.has_service(domain, name):
-            raise HomeAssistantError(
-                f"Service '{service}' nicht verfügbar (ha-bambulab installiert?)"
+
+        if self.hass.services.has_service(domain, name):
+            target = None
+            device_id = self.opt(CONF_BAMBU_DEVICE_ID, None)
+            if device_id:
+                target = {"device_id": [device_id]}
+            try:
+                await self.hass.services.async_call(
+                    domain, name, {}, blocking=True, target=target
+                )
+                LOGGER.info(
+                    "'%s': %s über %s ausgeführt", self.printer_name, action, service
+                )
+                return
+            except HomeAssistantError as err:
+                LOGGER.error(
+                    "'%s': %s fehlgeschlagen: %s", self.printer_name, action, err
+                )
+                raise
+
+        # ha-bambulab exposes pause/resume/stop as button entities, not as
+        # services. The historical service names (bambu_lab.pause_print, ...)
+        # never existed, so fall back to pressing the matching button on the
+        # configured printer device.
+        entity_id = self._resolve_bambu_button(action)
+        if entity_id is None:
+            message = (
+                f"Service '{service}' nicht verfügbar und kein Bambu-Button für "
+                f"'{action}' gefunden. Bei Firmware 01.08.02.00+ blockiert Bambu "
+                "die Steuerung im Cloud-/Normal-LAN-Modus; LAN-Only + "
+                "Entwickler-Modus aktivieren."
             )
-        target = None
-        device_id = self.opt(CONF_BAMBU_DEVICE_ID, None)
-        if device_id:
-            target = {"device_id": [device_id]}
+            LOGGER.error("'%s': %s", self.printer_name, message)
+            raise HomeAssistantError(message)
         try:
             await self.hass.services.async_call(
-                domain, name, {}, blocking=True, target=target
+                "button", "press", {}, blocking=True, target={"entity_id": entity_id}
             )
-            LOGGER.info("'%s': %s über %s ausgeführt", self.printer_name, action, service)
+            LOGGER.info(
+                "'%s': %s über %s ausgeführt", self.printer_name, action, entity_id
+            )
         except HomeAssistantError as err:
             LOGGER.error("'%s': %s fehlgeschlagen: %s", self.printer_name, action, err)
             raise
+
+    def _bambu_device_id(self) -> str | None:
+        """Return the configured Bambu device, or derive it from the gate entity."""
+        device_id = self.opt(CONF_BAMBU_DEVICE_ID, None)
+        if device_id:
+            return device_id
+        entity_id = self.opt(CONF_PRINT_STATE_ENTITY, "")
+        if not entity_id:
+            return None
+        try:
+            from homeassistant.helpers import entity_registry as er
+        except ImportError:  # pragma: no cover - HA always ships the registry
+            return None
+        entry = er.async_get(self.hass).async_get(entity_id)
+        return entry.device_id if entry else None
+
+    def _resolve_bambu_button(self, action: str) -> str | None:
+        """Return the ha-bambulab button entity for pause/resume/stop, if any."""
+        device_id = self._bambu_device_id()
+        if not device_id:
+            return None
+        try:
+            from homeassistant.helpers import entity_registry as er
+        except ImportError:  # pragma: no cover - HA always ships the registry
+            return None
+        registry = er.async_get(self.hass)
+        for entry in er.async_entries_for_device(
+            registry, device_id, include_disabled_entities=False
+        ):
+            if entry.domain == "button" and entry.translation_key == action.lower():
+                return entry.entity_id
+        return None
 
     # -- gate -------------------------------------------------------------------
 
@@ -818,8 +897,23 @@ class PrinterRuntime:
                 self.printer_name,
             )
 
+        use_specialist = specialist_enabled and bool(specialist_model) and specialist_model != model
+        sample = None
+        if self.comparison is not None and self._print_id is not None:
+            mode = ("specialist" if use_specialist else "critical_ensemble" if critical_ensemble_enabled
+                    else "ensemble" if ensemble_enabled else "single")
+            # No free-form options, legacy model names, prompts or API errors in exports.
+            known = self.coordinator.data.get(ATTR_BENCHMARK_MODELS) or []
+            public_model = model if any(
+                isinstance(m, dict) and m.get("model") == model for m in known
+            ) else "other"
+            if mode in {"critical_ensemble", "ensemble"}:
+                public_model = "ensemble"
+            sample = self.comparison.submit(self._print_id, frame, public_model, mode)
+
+        result = None
         try:
-            if specialist_enabled and specialist_model and specialist_model != model:
+            if use_specialist:
                 # v3.5: Hauptmodell + Stringing-Spezialist. Der Spezialist wird
                 # nur bei Stringing-Unsicherheit aufgerufen; die Kosten sind
                 # deshalb nur eine Schätzung (Benchmark weist sie aus).
@@ -900,6 +994,9 @@ class PrinterRuntime:
             LOGGER.warning("'%s': Frame verworfen (%s: %s)", self.printer_name, err.kind, err)
             self._push()
             return
+        finally:
+            if sample is not None and not sample.remote.done():
+                sample.remote.set_result(result)
 
         self._last_result = result
         self._last_error = None

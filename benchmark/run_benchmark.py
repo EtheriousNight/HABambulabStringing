@@ -63,15 +63,17 @@ except ImportError:  # aiohttp nur für den eigentlichen Benchmark nötig
 MODELS = [
     "mistral-large-4",
     "zai-glm-5-3-flash",
+    "zai-glm-5-4",
     "deepseek-v4-1-flash-1017",
     "mistral-small-latest",
 ]
 
-# Preise pro 1M Tokens (Mistral API, https://mistral.ai/pricing/api, Stand 2026-10-07)
+# Preise pro 1M Tokens (Mistral API, https://mistral.ai/pricing/api, Stand 2026-12-06)
 # *-latest-Alias zeigt aktuell auf Small 4
 PRICING = {
-    "mistral-large-4": {"input": 0.7, "output": 1.4},
+    "mistral-large-4": {"input": 0.7, "output": 2.1},
     "zai-glm-5-3-flash": {"input": 0.15, "output": 0.5},
+    "zai-glm-5-4": {"input": 1.4, "output": 4.4},
     "deepseek-v4-1-flash-1017": {"input": 0.3, "output": 1.2},
     "mistral-small-latest": {"input": 0.15, "output": 0.6},
 }

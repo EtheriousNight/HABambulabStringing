@@ -45,6 +45,7 @@ python3 run_benchmark.py --from-results --apply-default
 |--------|-------------|
 | `mistral-large-4` | Neuestes Flaggschiff (Preview), 1M Kontext |
 | `zai-glm-5-3-flash` | Günstiges multimodales Modell, 1M Kontext |
+| `zai-glm-5-4` | Z.ai GLM-5.4 (Loop-Transformer), multimodal, 1M Kontext, ~9x teurer als 5.3 Flash |
 | `deepseek-v4-1-flash-1017` | DeepSeek V4.1 Flash (Preview), multimodal, 1M Kontext |
 | `mistral-small-latest` | Kleinstes Modell, schnell & günstig |
 

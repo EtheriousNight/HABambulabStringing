@@ -49,6 +49,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         "mobile_app_notification_action",
         lambda event: _handle_notification_action(hass, event),
     )
+    if getattr(hass, "http", None) is not None:
+        from .comparison_export import ComparisonDownload
+
+        hass.http.register_view(ComparisonDownload(hass))
     await version_check.async_setup_version_check(hass)
     return True
 
@@ -87,6 +91,13 @@ async def async_unload_entry(
             await runtime.async_stop()
         await dashboard.async_remove_printer_view(hass, entry.entry_id)
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the private comparison archive when a printer is removed."""
+    from .comparison import remove_collection
+
+    await remove_collection(hass, entry.entry_id)
 
 
 async def _async_update_listener(

@@ -4,8 +4,8 @@ Home Assistant Custom Integration zur KI-gestützten Erkennung von Druckfehlern
 (Stringing, Spaghetti, Warping, Layer-Shift) bei Bambu Lab 3D-Druckern
 per Mistral Vision API.
 
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](custom_components/bambu_stringing/manifest.json)
-[![Tests](https://img.shields.io/badge/tests-145%20passed-brightgreen)](tests/)
+[![Version](https://img.shields.io/badge/version-0.10.0-blue)](custom_components/bambu_stringing/manifest.json)
+[![Tests](https://img.shields.io/badge/tests-174%20passed-brightgreen)](tests/)
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange)](https://hacs.xyz/)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-blue)](https://www.home-assistant.io/)
 
@@ -32,7 +32,8 @@ deklariert; u. a. nötig für das Integrations-Icon über `brand/`).
 - **Auto-Dashboard**: Generiert automatisch eine Lovelace-Ansicht "3D-Druck"
 - **Update-Hinweis**: Erkennt Datei-Updates im laufenden Betrieb und bietet per Repair-Issue einen Neustart-Button
 - **Push-Benachrichtigungen**: Mit Bildanhang, Deep-Links und Aktions-Buttons (Pause/Ignorieren)
-- **Steuerung**: Pause/Resume/Stop über ha-bambulab-Services
+- **Steuerung** über die konfigurierten Dienste für Pause, Fortsetzen und Stoppen, ersatzweise über die Buttons des Bambu-Geräts
+- **Freiwilliger lokaler Spaghetti-Vergleich** mit ConvNeXt-Tiny und privatem ZIP-Export. Die lokale Vorhersage löst keine Alarme oder Druckeraktionen aus.
 
 ---
 
@@ -51,7 +52,7 @@ flowchart LR
         ARCH["Snapshot-Archiv<br/>core/archive.py"]
         ENT["Entities<br/>Sensoren, Binary Sensoren,<br/>Buttons, Switch"]
         PUSH["Push-Benachrichtigung<br/>Companion App<br/>Bild + Aktions-Buttons"]
-        PAUSE["Auto-Pause<br/>bambu_lab.pause_print"]
+        PAUSE["Auto-Pause<br/>ha-bambulab Button"]
     end
 
     MISTRAL["Mistral Vision API<br/>core/mistral.py<br/>JSON-Scores 0-100"]
@@ -88,6 +89,7 @@ flowchart LR
 - **Home Assistant** 2026.3 oder neuer (Mindestversion in `hacs.json` deklariert; u. a. nötig für das Integrations-Icon über `brand/`)
 - **Bambu Lab Drucker** (P1S, X1C, A1, etc.) mit Kamera
 - **ha-bambulab Integration** ([greghesp/ha-bambulab](https://github.com/greghesp/ha-bambulab)) für Druckstatus und Steuerung
+- **Bambu-Firmware**: Ab P1 01.08.02.00, X1C 01.08.05.00 und A1 01.05.00.00 blockiert Bambu Schreibbefehle im Cloud- und normalen LAN-Modus. Auto-Pause/Stop benötigt **LAN-Only + Entwickler-Modus** (Bambu Handy/Cloud entfällt dann) oder eine Firmware ohne Authorization Control. Sensoren/Status funktionieren weiterhin.
 - **Mistral API-Key** ([console.mistral.ai](https://console.mistral.ai/))
 - **Companion App** (Android/iOS) für Push-Benachrichtigungen (optional)
 
@@ -113,6 +115,13 @@ cp -r custom_components/bambu_stringing /config/custom_components/
 ```
 
 ### Einrichtung
+
+**Freiwilliger lokaler Spaghetti-Vergleich** · Bei der Installation und in den
+Optionen pro Drucker standardmäßig aus. Nach Zustimmung speichert die Integration
+Kopien der bereits analysierten Bilder und die Modellwerte lokal. Sie kann auf Wunsch eine ZIP
+für die manuelle private Weitergabe erstellen. Es erfolgt kein automatischer
+Upload der Sammlung. Die reguläre Mistral-Analyse und das bisherige Snapshot-Archiv
+bleiben aktiv. [Installation, Datenschutz, Speicherbedarf und ZIP-Download](INSTALLATION.md)
 
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen**
 2. "Bambu Lab Stringing Detection" auswählen
@@ -145,13 +154,14 @@ cp -r custom_components/bambu_stringing /config/custom_components/
 | `auto_pause` | aus | an/aus | Automatisch pausieren bei Spaghetti/Layer-Shift |
 | `api_key` | – | – | API-Key ändern (leer = behalten) |
 | `mistral_model` | `deepseek-v4-1-flash-1017` | konfigurierbar | Hauptmodell (Mistral Vision API) |
+| `local_comparison` | aus | an/aus | Lokaler Spaghetti-Vergleich, maximal 256 MiB JPEGs pro Drucker. Deaktivieren löscht die Vergleichssammlung. |
 | `snapshot_retention_days` | 14 | 1–90 | Snapshot-Aufbewahrung in Tagen |
 | `running_states` | `RUNNING,PAUSE` | konfigurierbar | Druckstatus-Werte für "läuft" |
 | `notify_services` | automatisch | wählbar | Push-Ziel (Companion Apps) |
 | `deep_link` | auto | konfigurierbar | Deep-Link der Benachrichtigung |
-| `pause_service` | `bambu_lab.pause_print` | konfigurierbar | Service-Pfad für Pause |
-| `resume_service` | `bambu_lab.resume_print` | konfigurierbar | Service-Pfad für Resume |
-| `stop_service` | `bambu_lab.stop_print` | konfigurierbar | Service-Pfad für Stop |
+| `pause_service` | `bambu_lab.pause_print` | konfigurierbar | Service-Pfad für Pause; fehlt er, wird der Pause-Button des Bambu-Geräts gedrückt |
+| `resume_service` | `bambu_lab.resume_print` | konfigurierbar | Service-Pfad für Resume; Button-Fallback wie bei Pause |
+| `stop_service` | `bambu_lab.stop_print` | konfigurierbar | Service-Pfad für Stop; Button-Fallback wie bei Pause |
 | `manual_context` | leer | optional | Manueller Druckkontext (z.B. "PLA, 0.2 mm") |
 | `stringing_specialist_enabled` | an | an/aus | Hauptmodell + Stringing-Spezialist (Benchmark-Kombination) |
 | `stringing_specialist_model` | `zai-glm-5-3-flash` | Benchmark-Modelle | Spezialist, nur bei Stringing-Unsicherheit |
@@ -262,7 +272,7 @@ snapshots/p1s_werkstatt/
 ## Tests
 
 ```bash
-# Alle Tests (86 Tests)
+# Alle Tests
 python3 -m pytest -q
 
 # Einzelne Module

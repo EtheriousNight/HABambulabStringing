@@ -302,6 +302,9 @@ def _install_stubs():
     )
     _module("homeassistant.util", slugify=lambda s: s.lower().replace(" ", "_"))
     _module("homeassistant.components")
+    _module("homeassistant.components.http", HomeAssistantView=object, KEY_HASS_USER="hass_user")
+    _module("homeassistant.components.http.auth",
+            async_sign_path=lambda hass, path, expiration: f"{path}?seconds={expiration.seconds}")
     _module(
         "homeassistant.components.camera",
         async_get_image=_camera_async_get_image,
@@ -687,6 +690,71 @@ def test_validate_gate_entity_ok_with_running_state(runtime, hass, caplog):
     with caplog.at_level("INFO"):
         runtime._validate_gate_entity()
     assert "ist bereit" in caplog.text
+
+
+async def test_pause_uses_registered_service(runtime, hass):
+    """A configured service that exists is called with the device target."""
+    calls = []
+
+    async def _async_call(domain, service, data, blocking=False, target=None):
+        calls.append((domain, service, target))
+
+    hass.services.async_call = _async_call
+    hass.services.async_register("bambu_lab", "pause_print", lambda call: None)
+
+    await runtime.async_pause_print()
+
+    assert calls == [("bambu_lab", "pause_print", {"device_id": ["bambu-device-1"]})]
+
+
+async def test_pause_falls_back_to_bambu_button(runtime, hass, monkeypatch):
+    """Missing bambu_lab.pause_print falls back to the printer's pause button."""
+    calls = []
+
+    async def _async_call(domain, service, data, blocking=False, target=None):
+        calls.append((domain, service, target))
+
+    hass.services.async_call = _async_call
+
+    class _ButtonEntry:
+        domain = "button"
+        translation_key = "pause"
+        entity_id = "button.testdrucker_druckvorgang_anhalten"
+
+    registry_mod = types.ModuleType("homeassistant.helpers.entity_registry")
+    registry_mod.async_get = lambda hass: object()
+    registry_mod.async_entries_for_device = (
+        lambda registry, device_id, include_disabled_entities=False: [_ButtonEntry()]
+    )
+    monkeypatch.setitem(
+        sys.modules, "homeassistant.helpers.entity_registry", registry_mod
+    )
+
+    await runtime.async_pause_print()
+
+    assert calls == [
+        ("button", "press", {"entity_id": "button.testdrucker_druckvorgang_anhalten"})
+    ]
+
+
+async def test_pause_reports_firmware_lock_without_button(runtime, hass, monkeypatch):
+    """No service and no button -> error names the Bambu firmware lock."""
+    async def _async_call(domain, service, data, blocking=False, target=None):
+        raise AssertionError("no service call expected")
+
+    hass.services.async_call = _async_call
+
+    registry_mod = types.ModuleType("homeassistant.helpers.entity_registry")
+    registry_mod.async_get = lambda hass: object()
+    registry_mod.async_entries_for_device = (
+        lambda registry, device_id, include_disabled_entities=False: []
+    )
+    monkeypatch.setitem(
+        sys.modules, "homeassistant.helpers.entity_registry", registry_mod
+    )
+
+    with pytest.raises(HomeAssistantError, match="Entwickler-Modus"):
+        await runtime.async_pause_print()
 
 
 async def test_cycle_end_to_end(runtime, hass, tmp_path, monkeypatch):
@@ -1391,3 +1459,236 @@ async def test_restart_fix_flow_triggers_restart(hass, monkeypatch):
     result = await fix_flow.async_step_init({})
     assert result["type"] == "create_entry"
     assert calls == [("homeassistant", "restart", False)]
+
+
+def test_comparison_opt_in_and_matching_translations(runtime, entry, hass):
+    import json
+    from custom_components.bambu_stringing.config_flow import (
+        BambuStringingConfigFlow, BambuStringingOptionsFlow,
+    )
+
+    assert runtime.comparison is None
+    setup = BambuStringingConfigFlow()
+    options = BambuStringingOptionsFlow()
+    setup.hass = options.hass = hass
+    options.config_entry = entry
+    forms = [asyncio.run(setup.async_step_user()), asyncio.run(options.async_step_init())]
+    for form in forms:
+        fields = {k.key: k for k in form.data_schema.schema}
+        assert fields["local_comparison"].default is False
+    assert forms[1].description_placeholders["download"] == ""
+    base = ROOT / "custom_components/bambu_stringing"
+    assert (base / "strings.json").read_bytes() == (base / "translations/en.json").read_bytes()
+    for lang in ("de", "en"):
+        data = json.loads((base / f"translations/{lang}.json").read_text())
+        for flow, key in (("config", "user"), ("options", "init")):
+            step = data[flow]["step"][key]
+            assert "local_comparison" in step["data"]
+            assert "256 MiB" in step["data_description"]["local_comparison"]
+        assert "{download}" in data["options"]["step"]["init"]["description"]
+
+
+@pytest.fixture
+def observed(runtime, hass, entry):
+    from custom_components.bambu_stringing.runtime import PrinterRuntime
+
+    entry.options = {"local_comparison": True, "auto_pause": True,
+                     "preprocess_enabled": False, "stringing_specialist_enabled": False}
+    entry.async_create_background_task = lambda _, coro, name: asyncio.create_task(coro)
+    rt = PrinterRuntime(hass, entry)
+    hass.data["bambu_stringing"]["runtimes"][entry.entry_id] = rt
+    return rt
+
+
+async def test_local_detection_cannot_pause_or_change_cloud_decision(observed, monkeypatch):
+    import io
+    import json
+    from zipfile import ZipFile
+    from unittest.mock import AsyncMock
+    from custom_components.bambu_stringing import runtime
+    from custom_components.bambu_stringing.core.comparison import LocalPrediction
+    from custom_components.bambu_stringing.sensor import ComparisonSensor
+
+    image = pytest.importorskip("PIL.Image")
+    buf = io.BytesIO()
+    image.new("RGB", (32, 24), "red").save(buf, "JPEG")
+    rt, monitor = observed, observed.comparison
+    event = asyncio.Event()
+    started = asyncio.Event()
+
+    async def predict(frame):
+        assert frame == buf.getvalue()
+        started.set()
+        await event.wait()
+        return LocalPrediction(0.99, 1.0, True)
+
+    async def cloud(*args, **kwargs):
+        await asyncio.wait_for(started.wait(), 2)
+        return runtime.AnalysisResult(0, 3, False, "secret text")
+
+    monkeypatch.setattr(monitor.model, "predict", predict)
+    monkeypatch.setattr(rt, "_grab_frame", AsyncMock(return_value=buf.getvalue()))
+    monkeypatch.setattr(rt, "async_pause_print", AsyncMock())
+    monkeypatch.setattr(rt, "_notify_critical", AsyncMock())
+    monkeypatch.setattr(runtime.mistral_mod, "analyze_frame", cloud)
+    monitor.start()
+    try:
+        rt._start_print()
+        await asyncio.wait_for(rt._cycle(), 3)
+        check_time = rt.coordinator.data["last_check"]
+        assert rt.api_calls == 1 and not rt.engine.print_failure
+        assert monitor.count == 0
+        event.set()
+        await asyncio.wait_for(monitor.queue.join(), 3)
+        sensor = ComparisonSensor(rt)
+        assert sensor.native_value == 1
+        assert sensor.extra_state_attributes["local_detected"] is True
+        assert sensor.extra_state_attributes["remote_spaghetti_score"] == 3
+        assert not rt.engine.print_failure and rt.coordinator.data["last_check"] == check_time
+        rt.async_pause_print.assert_not_awaited()
+        rt._notify_critical.assert_not_awaited()
+        assert "www" not in monitor.store.path.parts
+        output = io.BytesIO()
+        assert monitor.store.export(output, {}) == 1
+        assert b"secret" not in output.getvalue() and b"pixtral-12b-latest" not in output.getvalue()
+        with ZipFile(output) as archive:
+            data = json.loads(archive.read("predictions.jsonl"))
+            assert data["remote"]["spaghetti"] == 3 and data["local"]["detected"]
+    finally:
+        await rt.async_stop()
+    assert monitor.task is None
+
+
+async def test_collection_survives_cloud_and_download_failures(observed, monkeypatch):
+    import io
+    from unittest.mock import AsyncMock
+    from custom_components.bambu_stringing import comparison, runtime
+
+    image = pytest.importorskip("PIL.Image")
+    buf = io.BytesIO()
+    image.new("RGB", (24, 24)).save(buf, "JPEG")
+    rt, monitor = observed, observed.comparison
+    monkeypatch.setattr(rt, "_grab_frame", AsyncMock(return_value=buf.getvalue()))
+    monkeypatch.setattr(runtime.mistral_mod, "analyze_frame", AsyncMock(
+        side_effect=runtime.mistral_mod.AnalysisError("api", "secret-error")))
+    download = AsyncMock(side_effect=OSError("offline"))
+    monkeypatch.setattr(comparison, "_download", download)
+    monitor.start()
+    try:
+        rt._start_print()
+        for _ in range(2):
+            await rt._cycle()
+        await asyncio.wait_for(monitor.queue.join(), 3)
+        assert monitor.count == rt.api_failures == 2
+        download.assert_awaited_once()
+        assert monitor.status == "model_unavailable"
+        assert monitor.last_remote is None and monitor.last_local is None
+        output = io.BytesIO()
+        assert monitor.store.export(output, {}) == 2
+        assert b"secret-error" not in output.getvalue()
+    finally:
+        await rt.async_stop()
+    await comparison.remove_collection(rt.hass, rt.entry.entry_id)
+    assert not monitor.store.path.exists()
+    assert (rt.archive.directory / "latest.jpg").exists()
+
+
+async def test_comparison_skips_busy_frames_and_does_not_run_outside_print(observed, monkeypatch):
+    from unittest.mock import AsyncMock
+    from custom_components.bambu_stringing import runtime
+
+    rt, monitor = observed, observed.comparison
+    monkeypatch.setattr(rt, "_grab_frame", AsyncMock(return_value=b"frame"))
+    monkeypatch.setattr(runtime.mistral_mod, "analyze_frame", AsyncMock(
+        return_value=runtime.AnalysisResult(0, 2, False, "ok")))
+    await rt._cycle()
+    assert monitor.queue.empty()
+    rt._start_print()
+    for _ in range(3):
+        await rt._cycle()
+    assert rt.api_calls == 4 and monitor.queue.qsize() == 2 and monitor.dropped == 1
+
+
+async def test_export_link_only_after_consent_and_no_loss_of_rotated_key(hass, entry):
+    from custom_components.bambu_stringing.config_flow import BambuStringingOptionsFlow
+
+    flow = BambuStringingOptionsFlow()
+    flow.config_entry = entry
+    flow.hass = hass
+    entry.options = {"api_key": "new-key", "local_comparison": True}
+    form = await flow.async_step_init()
+    link = form.description_placeholders["download"]
+    assert entry.entry_id in link and "seconds=300" in link
+    assert "new-key" not in link
+    result = await flow.async_step_init({"api_key": "", "local_comparison": False})
+    assert result.data == {"api_key": "new-key", "local_comparison": False}
+
+
+async def test_download_checks_admin_active_printer_and_concurrent_export(hass, observed):
+    from aiohttp import web
+    from custom_components.bambu_stringing.comparison_export import ComparisonDownload
+
+    view = ComparisonDownload(hass)
+    assert view.requires_auth
+    request = {"hass_user": types.SimpleNamespace(is_admin=False)}
+    key = observed.entry.entry_id
+    hass.data["bambu_stringing"]["runtimes"]["inactive"] = types.SimpleNamespace(comparison=None)
+    with pytest.raises(web.HTTPForbidden):
+        await view.get(request, key)
+    request["hass_user"].is_admin = True
+    for target in ("wrong", "inactive", key):
+        with pytest.raises(web.HTTPNotFound):
+            await view.get(request, target)
+    observed.comparison.exporting = True
+    with pytest.raises(web.HTTPConflict):
+        await view.get(request, key)
+
+
+async def test_model_download_only_accepts_pinned_bytes_from_official_mirror(hass, tmp_path, monkeypatch):
+    import hashlib
+    from custom_components.bambu_stringing import comparison
+
+    expected = b"example-floats"
+    target = tmp_path / "weights" / "example.pth"
+    module = comparison.convnext
+    monkeypatch.setattr(module, "BACKBONE_BYTES", len(expected))
+    monkeypatch.setattr(module, "BACKBONE_SHA256", hashlib.sha256(expected).hexdigest())
+    mirror = "https://download-r2.pytorch.org/models/" + module.BACKBONE_NAME
+
+    class FakeResponse:
+        def __init__(self, status, location="", content=b""):
+            self.status = status
+            self.headers = {"Location": location}
+            self.content = self
+            self.data = content
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def iter_chunked(self, size):
+            yield self.data
+
+    calls = []
+    first = FakeResponse(301, mirror)
+    second = FakeResponse(200, content=b"x" * len(expected))
+
+    def get(url, *, allow_redirects, timeout):
+        assert not allow_redirects
+        calls.append(url)
+        return first if url == module.BACKBONE_URL else second
+
+    monkeypatch.setattr(comparison, "async_get_clientsession", lambda _: types.SimpleNamespace(get=get))
+    with pytest.raises(ValueError, match="Prüfsumme"):
+        await comparison._download(hass, target)
+    assert calls == [module.BACKBONE_URL, mirror] and not list(target.parent.iterdir())
+    first.headers["Location"] = "https://example.com/other"
+    with pytest.raises(ValueError, match="HTTP 301"):
+        await comparison._download(hass, target)
+    assert len(calls) == 3 and not target.exists()
+    first.headers["Location"] = mirror
+    second.data = expected
+    await comparison._download(hass, target)
+    assert target.read_bytes() == expected

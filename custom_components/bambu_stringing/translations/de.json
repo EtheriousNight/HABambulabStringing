@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "description": "Richtet die Stringing- und Fehlererkennung für einen Drucker ein. Ein Drucker pro Setup-Durchlauf; weitere Drucker später über „Integration hinzufügen“.",
+        "description": "Richte einen Drucker ein. Die reguläre Analyse sendet Kamerabilder an Mistral. Die zusätzliche lokale Bildsammlung für den Modellvergleich ist freiwillig und zunächst ausgeschaltet.",
         "data": {
           "name": "Druckername",
           "api_key": "Mistral API-Key",
@@ -12,7 +12,8 @@
           "print_state_entity": "Druckstatus-Entity (Gate, z. B. sensor.<drucker>_print_status)",
           "notify_services": "Ziel für Push-Nachrichten",
           "bambu_device_id": "ha-bambulab-Gerät (für Pause/Resume/Stop)",
-          "manual_context": "Manueller Druckkontext (optional, z. B. „PLA, 0.2 mm“)"
+          "manual_context": "Manueller Druckkontext (optional, z. B. „PLA, 0.2 mm“)",
+          "local_comparison": "Lokalen Spaghetti-Vergleich aktivieren und Bilder sammeln"
         },
         "data_description": {
           "api_key": "Wird als „Bearer“-Token an api.mistral.ai gesendet. Kamerabilder verlassen das lokale Netzwerk.",
@@ -21,7 +22,8 @@
           "mjpeg_url": "Nur nötig, wenn keine Kamera-Entity genutzt werden soll (direkter P1S-Stream).",
           "print_state_entity": "Pflichtfeld. Analyse läuft nur, wenn der Status (gcode_state) in den laufenden States ist (Standard: RUNNING,PAUSE). Ohne Entity werden keine Bilder analysiert (fail-closed, spart API-Kosten).",
           "notify_services": "Standard „Automatisch“: alle erkannten Companion-Apps werden benachrichtigt. Alternativ hier einen Dienst auswählen.",
-          "bambu_device_id": "Ermöglicht Pause/Resume/Stop über die ha-bambulab-Services und verknüpft die Geräte-Seiten."
+          "bambu_device_id": "Ermöglicht Pause/Resume/Stop über die ha-bambulab-Services und verknüpft die Geräte-Seiten.",
+          "local_comparison": "Lädt einmalig rund 109 MiB von download.pytorch.org. Speichert während der Überwachung zusätzlich bis zu 256 MiB Kamerabilder pro Drucker mit Modellwerten für die eingestellte Aufbewahrungszeit. Keine automatische Weitergabe der Sammlung. Die Ergebnisse lösen keine Alarme oder Pausen aus. Ausschalten löscht die Vergleichssammlung, das reguläre Snapshot-Archiv bleibt bestehen."
         }
       }
     },
@@ -67,7 +69,8 @@
           "critical_ensemble_enabled": "Critical Ensemble (Benchmark-optimiert, v3.1)",
           "stringing_specialist_enabled": "Stringing-Spezialist (Benchmark-optimierte Kombination)",
           "stringing_specialist_model": "Stringing-Spezialist-Modell",
-          "plausibility_rules_enabled": "Plausibility Rules aktivieren (v3.2)"
+          "plausibility_rules_enabled": "Plausibility Rules aktivieren (v3.2)",
+          "local_comparison": "Lokalen Spaghetti-Vergleich aktivieren und Bilder sammeln"
         },
         "data_description": {
           "check_interval_sec": "20–300 s. Stringing entwickelt sich langsam; 30–60 s reichen.",
@@ -97,8 +100,10 @@
           "critical_ensemble_enabled": "Benchmark-optimiert: glm-5-3-flash (günstig) + mistral-medium-latest (schnell). Kritische Defekte (Spaghetti, Layer-Shift) werden IMMER von beiden Modellen geprüft — maximale Sicherheit, keine False Negatives bei kritischen Fehlern! Kostet ~0.46¢/Scan.",
           "stringing_specialist_enabled": "Das Hauptmodell analysiert jeden Frame. Der Spezialist wird nur nachgeladen, wenn das Hauptmodell beim Stringing unsicher ist (Score nahe der Schwelle oder niedrige Confidence). Das schließt die Stringing-Lücke des Hauptmodells, ohne bei jedem Frame ein zweites Modell zu bezahlen. Die Kombinationskosten sind eine Schätzung. Ein explizit aktiviertes Critical Ensemble hat Vorrang.",
           "stringing_specialist_model": "Modell, das nur bei unsicheren Stringing-Frames aufgerufen wird. Benchmark-Empfehlung: zai-glm-5-3-flash neben deepseek-v4-1-flash-1017.",
-          "plausibility_rules_enabled": "Standard AUS. Kann offensichtliche Fehlklassifikationen korrigieren (z.B. Spaghetti bei stehenden Türmen → Stringing), aber auch korrekte Antworten zerstören. Benchmark: glm 77.9% → 64.3% Accuracy. Nur aktivieren wenn False Positives ein Problem sind."
-        }
+          "plausibility_rules_enabled": "Standard AUS. Kann offensichtliche Fehlklassifikationen korrigieren (z.B. Spaghetti bei stehenden Türmen → Stringing), aber auch korrekte Antworten zerstören. Benchmark: glm 77.9% → 64.3% Accuracy. Nur aktivieren wenn False Positives ein Problem sind.",
+          "local_comparison": "Lädt einmalig rund 109 MiB von download.pytorch.org. Speichert während der Überwachung zusätzlich bis zu 256 MiB Kamerabilder pro Drucker mit Modellwerten für die eingestellte Aufbewahrungszeit. Keine automatische Weitergabe der Sammlung. Die Ergebnisse lösen keine Alarme oder Pausen aus. Ausschalten löscht die Vergleichssammlung, das reguläre Snapshot-Archiv bleibt bestehen."
+        },
+        "description": "Bei aktivem Vergleich können Admins die gesammelten Bilder und Bewertungen als ZIP herunterladen. Der Link gilt fünf Minuten. Prüfe die Bilder vor einer freiwilligen privaten Weitergabe. Teile niemals den Link.\n\n{download}"
       }
     }
   },
@@ -141,6 +146,9 @@
       },
       "benchmark_model": {
         "name": "Empfohlenes Modell (Benchmark)"
+      },
+      "comparison_samples": {
+        "name": "Gesammelte Vergleichsbilder"
       }
     },
     "button": {

@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "description": "Set up stringing and print failure detection for one printer. One printer per setup run; add more printers later via \"Add integration\".",
+        "description": "Set up one printer. Regular analysis sends camera images to Mistral. The additional local image collection for model comparison is optional and off by default.",
         "data": {
           "name": "Printer name",
           "api_key": "Mistral API key",
@@ -12,7 +12,8 @@
           "print_state_entity": "Print state entity (gate, e.g. sensor.<printer>_print_status)",
           "notify_services": "Push notification target",
           "bambu_device_id": "ha-bambulab device (for pause/resume/stop)",
-          "manual_context": "Manual print context (optional, e.g. \"PLA, 0.2 mm\")"
+          "manual_context": "Manual print context (optional, e.g. \"PLA, 0.2 mm\")",
+          "local_comparison": "Enable local spaghetti comparison and collect images"
         },
         "data_description": {
           "api_key": "Sent as bearer token to api.mistral.ai. Camera images leave your local network.",
@@ -21,7 +22,8 @@
           "mjpeg_url": "Only needed if no camera entity is used (direct P1S stream).",
           "print_state_entity": "Required. Analysis only runs while the state (gcode_state) is in the running states (default: RUNNING,PAUSE). Without an entity no images are analysed (fail-closed, saves API cost).",
           "notify_services": "Default \"Automatically\": all detected companion apps are notified. Alternatively select a specific service.",
-          "bambu_device_id": "Enables pause/resume/stop via ha-bambulab services and links the device pages."
+          "bambu_device_id": "Enables pause/resume/stop via ha-bambulab services and links the device pages.",
+          "local_comparison": "Downloads about 109 MiB once from download.pytorch.org. Stores up to 256 MiB of additional camera images per printer with model scores during monitoring for your configured retention period. No automatic sharing of this collection. Results never trigger alerts or pauses. Switching off deletes the comparison collection and leaves the regular snapshot archive intact."
         }
       }
     },
@@ -67,7 +69,8 @@
           "critical_ensemble_enabled": "Critical Ensemble (benchmark-optimized, v3.1)",
           "stringing_specialist_enabled": "Stringing specialist (benchmark-optimized combination)",
           "stringing_specialist_model": "Stringing specialist model",
-          "plausibility_rules_enabled": "Enable Plausibility Rules (v3.2)"
+          "plausibility_rules_enabled": "Enable Plausibility Rules (v3.2)",
+          "local_comparison": "Enable local spaghetti comparison and collect images"
         },
         "data_description": {
           "check_interval_sec": "20-300 s. Stringing develops slowly; 30-60 s is enough.",
@@ -97,8 +100,10 @@
           "critical_ensemble_enabled": "Benchmark-optimized: glm-5-3-flash (cheap) + mistral-medium-latest (fast). Critical defects (spaghetti, layer-shift) are ALWAYS checked by both models — maximum safety, no false negatives on critical errors! Costs ~0.46¢/scan.",
           "stringing_specialist_enabled": "Main model analyses every frame. The specialist is only called when the main model is unsure about stringing (score near the threshold or low confidence). This closes the main model's stringing gap without paying for a second model on every frame. Combined cost is an estimate. An explicitly enabled Critical Ensemble takes precedence.",
           "stringing_specialist_model": "Model used only for uncertain stringing frames. Benchmark recommendation: zai-glm-5-3-flash next to deepseek-v4-1-flash-1017.",
-          "plausibility_rules_enabled": "OFF by default. Can correct obvious misclassifications (e.g. spaghetti on standing towers → stringing), but can also destroy correct answers. Benchmark: glm 77.9% → 64.3% accuracy. Only enable if false positives are a problem."
-        }
+          "plausibility_rules_enabled": "OFF by default. Can correct obvious misclassifications (e.g. spaghetti on standing towers → stringing), but can also destroy correct answers. Benchmark: glm 77.9% → 64.3% accuracy. Only enable if false positives are a problem.",
+          "local_comparison": "Downloads about 109 MiB once from download.pytorch.org. Stores up to 256 MiB of additional camera images per printer with model scores during monitoring for your configured retention period. No automatic sharing of this collection. Results never trigger alerts or pauses. Switching off deletes the comparison collection and leaves the regular snapshot archive intact."
+        },
+        "description": "When comparison is enabled, admins can download the collected images and predictions as a ZIP. The link expires after five minutes. Review the photos before voluntarily sharing the file in private. Never share the link.\n\n{download}"
       }
     }
   },
@@ -141,6 +146,9 @@
       },
       "benchmark_model": {
         "name": "Recommended model (benchmark)"
+      },
+      "comparison_samples": {
+        "name": "Collected comparison images"
       }
     },
     "button": {
